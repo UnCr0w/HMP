@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Product } from '../services/product';
 import { AnimationController } from '@ionic/angular';
 import { Cart } from '../services/cart';
@@ -11,6 +11,8 @@ import { Cart } from '../services/cart';
 })
 export class ProdukPage implements OnInit {
 
+  loading: boolean = false;
+  pesanApi: string = "";
   products: any[] = [];
   arr_kategori: string[] = []
   keyword: string = "";
@@ -25,13 +27,41 @@ export class ProdukPage implements OnInit {
   public alertButtons = ['OK'];
 
 
-  constructor(private productService: Product, private animationCtrl: AnimationController, public cartService: Cart) { }
+  constructor(private productService: Product, private animationCtrl: AnimationController, public cartService: Cart, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
-    this.products = this.productService.products;
     this.arr_kategori = ["Semua"];
-    this.arr_kategori = this.arr_kategori.concat(this.productService.arr_kategori);
-    this.establishQty();
+    this.arr_kategori = this.arr_kategori.concat(
+      this.productService.arr_kategori
+    );
+
+  }
+
+  ionViewWillEnter() {
+    this.loadProducts();
+  }
+
+  loadProducts() {
+    this.loading = true;
+    this.pesanApi = "";
+    this.productService.productList().subscribe({
+      next: (data) => {
+        this.productService.products = data;
+        this.products = data;
+        this.updateQty();
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+
+      error: () => {
+        this.pesanApi =
+          "Gagal mengambil data produk. " +
+          "Periksa koneksi internet atau server.";
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
+
   }
 
   ionViewDidEnter() {
@@ -55,9 +85,9 @@ export class ProdukPage implements OnInit {
       .iterations(1) // do animation 3 times
       .keyframes([
         { offset: 0, transform: 'translate(20px, 0px)' },
-        { offset: 0.25, transform: 'translate(0px, 0px)'},
+        { offset: 0.25, transform: 'translate(0px, 0px)' },
         { offset: 0.5, transform: 'translate(10px, 0px)' },
-        { offset: 0.75, transform: 'translate(0px, 0px)'},
+        { offset: 0.75, transform: 'translate(0px, 0px)' },
       ]);
     animation.play();
 
@@ -65,7 +95,7 @@ export class ProdukPage implements OnInit {
 
   routerDetail(product: any): string {
     if (this.cartService.getTotalItem() == 0) {
-      return "detailproduk/" + (product.id - 1);
+      return "detailproduk/" + product.id;
     }
     return "/produk";
   }
@@ -136,9 +166,9 @@ export class ProdukPage implements OnInit {
       this.updateQty();
       this.problemQty = false;
       this.openedKeranjang = false;
-    } else if (this.openedAddProduct){
+    } else if (this.openedAddProduct) {
       this.establishQty();
-      this.openedAddProduct = false; 
+      this.openedAddProduct = false;
     }
     return this.cartService.getTotalItem();
   }

@@ -16,7 +16,32 @@
     </ion-toolbar>
   </ion-header>
 
-  <ion-card>
+  <!-- Loading -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+
+    <ion-spinner name="crescent"></ion-spinner>
+
+    <p>Memuat detail produk...</p>
+
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="pesanApi != ''" class="ion-text-center ion-padding">
+
+    <ion-icon name="alert-circle-outline" color="danger">
+    </ion-icon>
+
+    <ion-text color="danger">
+      <p>{{pesanApi}}</p>
+    </ion-text>
+
+    <ion-button (click)="loadDetail()">
+      Coba Lagi
+    </ion-button>
+
+  </div>
+
+  <ion-card *ngIf="produk != null && !loading && pesanApi == ''">
     <ion-card-header>
       <ion-card-title>
         {{new_nama}}
@@ -65,7 +90,8 @@
       </ion-list>
 
       <ion-item>
-        <ion-button (click)="isEditting = true">Edit
+        <ion-button (click)="isEditting = true" [disabled]="true">
+          Edit
         </ion-button>
       </ion-item>
 

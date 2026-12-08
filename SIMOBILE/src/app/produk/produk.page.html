@@ -38,7 +38,31 @@
     </ion-item>
   </div>
 
-  <div id="card-container">
+  <!-- Loading Indicator -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+
+    <ion-spinner name="crescent"></ion-spinner>
+
+    <p>Memuat data produk...</p>
+
+  </div>
+
+  <!-- Error Handling -->
+  <div *ngIf="pesanApi != ''" class="ion-text-center ion-padding">
+
+    <ion-icon name="alert-circle-outline" color="danger">
+    </ion-icon>
+
+    <ion-text color="danger">
+      <p>{{pesanApi}}</p>
+    </ion-text>
+
+    <ion-button (click)="loadProducts()">
+      Coba Lagi
+    </ion-button>
+
+  </div>
+  <div id="card-container" [hidden]="loading || pesanApi != ''">
 
     <ion-card *ngFor="let product of filter(); let i = index" class="card-product">
       <ion-card-header routerLink="{{routerDetail(product)}}">
@@ -67,7 +91,8 @@
 
       <div>
         <ion-item class="product-btn">
-          <ion-button routerLink="detailproduk/{{product.id - 1}}" [disabled]="totalItem() > 0">Lihat Detail</ion-button>
+          <ion-button routerLink="detailproduk/{{product.id}}" [disabled]="totalItem() > 0">Lihat
+            Detail</ion-button>
         </ion-item>
         <ion-item *ngIf="this.qty[product.id] == 0" class="product-btn">
           <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0">Add to Cart</ion-button>

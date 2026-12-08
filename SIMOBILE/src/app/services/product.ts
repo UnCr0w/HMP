@@ -1,10 +1,38 @@
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface Produk {
+  id: number;
+  nama: string;
+  hargaBeli: number;
+  hargaJual: number;
+  stok: number;
+  kategori: string;
+  url: string;
+}
 
 @Service()
 export class Product {
-   products = [
+
+  private readonly http = inject(HttpClient);
+  private apiUrl: string =
+    "https://ubaya.fun/hybrid/160424021/";
+
+  productList(): Observable<Produk[]> {
+    return this.http.get<Produk[]>(
+      this.apiUrl + "produk.php"
+    );
+  }
+
+  productDetail(id: number): Observable<Produk> {
+    return this.http.get<Produk>(
+      this.apiUrl + "detail_produk.php?id=" + id
+    );
+  }
+  products = [
     {
-      id: 1, 
+      id: 1,
       nama: "Momogi",
       hargaBeli: 1000,
       hargaJual: 1500,
@@ -13,7 +41,7 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT8mDsDqvfRlHaBFTXIEpDhkrgtmlNAn_drmkV23dc9pg&s=10"
     },
     {
-      id: 2, 
+      id: 2,
       nama: "Oreo",
       hargaBeli: 7000,
       hargaJual: 9000,
@@ -22,7 +50,7 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQwVNcbe6KqlkLWQn5h_9gRoHMYIgI_UVr8ZO6I_YFQUg&s=10"
     },
     {
-      id: 3, 
+      id: 3,
       nama: "Indomie",
       hargaBeli: 2800,
       hargaJual: 3500,
@@ -31,7 +59,7 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQJMuQlO1L1M70aIKcEG7Ppd69QdZooXKo-OUgbEDURpQ&s=10",
     },
     {
-      id: 4, 
+      id: 4,
       nama: "Aqua",
       hargaBeli: 3000,
       hargaJual: 4000,
@@ -40,7 +68,7 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTbGntsQ_O8tKmJG34XLKgfLFrBuUn-_A2oXU3Fps0_Dg&s=10",
     },
     {
-      id: 5, 
+      id: 5,
       nama: "Teh Pucuk",
       hargaBeli: 3500,
       hargaJual: 4500,
@@ -49,7 +77,7 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZRHmLmSDV6iBAuZcHOFcN8zjCyAYkSt27SChIf5R-sg&s=10",
     },
     {
-      id: 6, 
+      id: 6,
       nama: "Beng-beng",
       hargaBeli: 2000,
       hargaJual: 2500,
@@ -58,7 +86,7 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQXdijzfstwhLdox9MnEEa0or147MWwSgBKC7qcKzJ_Rg&s=10",
     },
     {
-      id: 7, 
+      id: 7,
       nama: "Gula 1kg",
       hargaBeli: 17500,
       hargaJual: 20000,
@@ -69,23 +97,23 @@ export class Product {
     {
       id: 8,
       nama: "Minyak 1L",
-       hargaBeli: 21000,
+      hargaBeli: 21000,
       hargaJual: 24000,
       stok: 48,
       kategori: "Bahan Pokok",
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZl-SYfyXwD06K--Xj3cskPgF8qflLrVYqLWFsFEvUvA&s=10",
     },
     {
-      id: 9, 
+      id: 9,
       nama: "Susu 1L",
-          hargaBeli: 15000,
+      hargaBeli: 15000,
       hargaJual: 18000,
       stok: 48,
       kategori: "Minuman",
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSs2G5XYlPxPq5QjeuWg5yHkfrRyekrWLNaggavwjqSMg&s=10",
     },
     {
-      id: 10, 
+      id: 10,
       nama: "Tisu",
       hargaBeli: 5000,
       hargaJual: 7000,
@@ -94,9 +122,9 @@ export class Product {
       url: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQCQa6iSHpzETVl3Gs2o_QpIyaVxSJVs2Ho9RIqAwgf_A&s=10",
     },
     {
-      id: 11, 
+      id: 11,
       nama: "Sabun Batang",
-       hargaBeli: 4000,
+      hargaBeli: 4000,
       hargaJual: 5000,
       stok: 72,
       kategori: "Kebutuhan Rumah",
@@ -105,7 +133,7 @@ export class Product {
     {
       id: 12,
       nama: "Sampo Sachet",
-         hargaBeli: 2000,
+      hargaBeli: 2000,
       hargaJual: 2500,
       stok: 72,
       kategori: "Kebutuhan Rumah",
@@ -118,16 +146,16 @@ export class Product {
   arr_kategori: string[] = ["Snack", "Makanan", "Minuman", "Bahan Pokok", "Kebutuhan Rumah"];
 
   saveProduct(
-    id: number, 
-    n_nama: string,  
-    n_hargaBeli: number, 
-    n_hargaJual: number, 
-    n_stok: number, 
-    n_kategori: string, 
+    id: number,
+    n_nama: string,
+    n_hargaBeli: number,
+    n_hargaJual: number,
+    n_stok: number,
+    n_kategori: string,
     n_url: string
   ) {
     this.products[id].nama = n_nama;
-    this.products[id].hargaBeli = n_hargaBeli; 
+    this.products[id].hargaBeli = n_hargaBeli;
     this.products[id].hargaJual = n_hargaJual;
     this.products[id].stok = n_stok;
     this.products[id].kategori = n_kategori;
@@ -135,16 +163,16 @@ export class Product {
   }
 
   addProduct(
-    n_nama: string,  
-    n_hargaBeli: number, 
-    n_hargaJual: number, 
-    n_stok: number, 
-    n_kategori: string, 
+    n_nama: string,
+    n_hargaBeli: number,
+    n_hargaJual: number,
+    n_stok: number,
+    n_kategori: string,
     n_url: string
   ) {
     this.products.push({
-      id: this.products.length + 1, 
-      hargaBeli: n_hargaBeli, 
+      id: this.products.length + 1,
+      hargaBeli: n_hargaBeli,
       nama: n_nama,
       hargaJual: n_hargaJual,
       stok: n_stok,
@@ -178,7 +206,7 @@ export class Product {
       this.temp_products = this.products;
     } else {
       for (let i = 0; i < this.products.length; i++) {
-        if ((this.products[i].nama.toLowerCase()).includes(keyword.trim().toLowerCase())) {
+        if ((this.products[i].nama.toString().toLowerCase()).includes(keyword.trim().toLowerCase())) {
           if (category == "Semua" || category == this.products[i].kategori) {
             this.temp_products.push(this.products[i]);
           }
