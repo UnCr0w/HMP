@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
-import { Product } from '../services/product';
-import { Transaction } from '../services/transaction';
+import { Component, ChangeDetectorRef } from '@angular/core';
+import { Product, Produk } from '../services/product';
+import { Transaction, Transaksi, ItemTransaksi } from '../services/transaction';
 
 @Component({
   selector: 'app-home',
@@ -12,64 +12,93 @@ export class HomePage {
   constructor(
     private product: Product,
     private transaction: Transaction,
+    private cdr: ChangeDetectorRef
   ) { }
 
   isDarkMode: boolean = false;
-  products = this.product.products;
-  transactionHistory = this.transaction.getHistory()
+  products: Produk[] = [];
+  transactionHistory: Transaksi[] = [];
+  todayTransaction: Transaksi[] = [];
+  topItems: ItemTransaksi[] = [];
   todayDate = new Date();
+  loadingProduk: boolean = false;
+  loadingTransaksi: boolean = false;
+  pesanProduk: string = "";
+  pesanTransaksi: string = "";
 
-
-  getTodayTransaction() {
-    return this.transactionHistory.filter((transaction) => {
-      return (
-        transaction.tanggal.getFullYear() === this.todayDate.getFullYear() &&
-        transaction.tanggal.getMonth() === this.todayDate.getMonth() &&
-        transaction.tanggal.getDate() === this.todayDate.getDate()
-      );
-    });
+  ionViewWillEnter() {
+    this.loadData();
   }
 
-  todayTransaction: any[] = []
+  loadData() {
+    if (this.loadingProduk || this.loadingTransaksi) {
+      return;
+    }
+    this.todayDate = new Date();
+    this.loadProducts();
+    this.loadTransactions();
+  }
 
-  // getTodayTransaction() : any[] {
-  //   return this.transaction.filterRiwayat(this.todayDate)
-  // }
+  loadProducts() {
+    this.loadingProduk = true;
+    this.pesanProduk = "";
+    this.product.productList().subscribe({
+      next: (data) => {
+        this.products = data;
+        this.loadingProduk = false;
+        this.cdr.markForCheck();
+      },
+
+      error: (err) => {
+        console.log("Error produk dashboard:", err);
+        this.pesanProduk =
+          "Gagal mengambil data produk.";
+        this.loadingProduk = false;
+        this.cdr.markForCheck();
+      }
+    });
+
+  }
+
+  loadTransactions() {
+    this.loadingTransaksi = true;
+    this.pesanTransaksi = "";
+    this.transaction.transactionList().subscribe({
+      next: (data) => {
+        this.transactionHistory = data;
+        this.todayTransaction =
+          this.transaction.getTodayTransaction(
+            this.transactionHistory,
+            this.todayDate
+          );
+
+        this.topItems =
+          this.transaction.getTopProducts(
+            this.transactionHistory
+          );
+        this.loadingTransaksi = false;
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.log("Error transaksi dashboard:", err);
+        this.pesanTransaksi =
+          "Gagal mengambil data transaksi.";
+        this.loadingTransaksi = false;
+        this.cdr.markForCheck();
+      }
+    });
+
+  }
 
   changeMode() {
-    if (this.isDarkMode)
-      document.documentElement.classList.add('ion-palette-dark');
-    else document.documentElement.classList.remove('ion-palette-dark');
-  }
-
-  topItems: any[] = []
-
-  ngOnInit() {
-    this.topItems = this.getTopProducts();
-    this.todayTransaction = this.getTodayTransaction();
-  }
-
-  refreshData() {
-    this.transactionHistory = this.transaction.getHistory()
-    this.products = this.product.products
-    this.topItems = this.getTopProducts()
-    this.todayTransaction = this.getTodayTransaction()
-  }
-
-  getTopProducts(): any[] {
-    const productTotals: any[] = [];
-
-    for (let transaction of this.transactionHistory) {
-      for (let item of transaction.items) {
-        const existingIndex = productTotals.findIndex(p => p.id === item.id);
-        if (existingIndex !== -1) {
-          productTotals[existingIndex].qty += item.qty;
-        } else {
-          productTotals.push({ ...item }); //this copies item
-        }
-      }
+    if (this.isDarkMode) {
+      document.documentElement.classList.add(
+        'ion-palette-dark'
+      );
+    } else {
+      document.documentElement.classList.remove(
+        'ion-palette-dark'
+      );
     }
-    productTotals.sort((a, b) => b.qty - a.qty);
-    return productTotals;
   }
 }

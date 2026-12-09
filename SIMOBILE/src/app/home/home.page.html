@@ -25,56 +25,114 @@
       <ion-label class="ion-text-wrap">
         <strong>Ringkasan</strong>
       </ion-label>
-      <ion-button slot="end" fill="clear" (click)="refreshData()">
-        Refresh data
-      </ion-button>
     </ion-item>
 
     <ion-accordion>
       <ion-item slot="header" color="light">
         <ion-label>Jumlah Produk</ion-label>
+        <ion-note slot="end" *ngIf="!loadingProduk && pesanProduk == ''">
+          {{products.length}}
+        </ion-note>
       </ion-item>
       <ion-list slot="content">
-        <ion-item *ngFor="let product of products">
-          <ion-label>{{ product.nama }}</ion-label>
-          <ion-label>Stok: {{product.stok}}</ion-label>
-        </ion-item>
+        <div *ngIf="loadingProduk" class="ion-text-center ion-padding">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Memuat produk...</p>
+        </div>
+        <div *ngIf="pesanProduk != ''" class="ion-text-center ion-padding">
+          <ion-text color="danger">
+            <p>{{pesanProduk}}</p>
+          </ion-text>
+          <ion-button [disabled]="loadingProduk" (click)="loadProducts()">
+            Coba Lagi
+          </ion-button>
+        </div>
+        <ng-container *ngIf="!loadingProduk && pesanProduk == ''">
+          <ion-item *ngFor="let product of products">
+            <ion-label>{{product.nama}}</ion-label>
+            <ion-label>
+              Stok: {{product.stok}}
+            </ion-label>
+          </ion-item>
+        </ng-container>
       </ion-list>
     </ion-accordion>
 
     <ion-accordion>
       <ion-item slot="header" color="light">
         <ion-label>Total Transaksi Hari Ini</ion-label>
+        <ion-note slot="end" *ngIf="!loadingTransaksi && pesanTransaksi == ''">
+          {{todayTransaction.length}}
+        </ion-note>
       </ion-item>
-
       <ion-list slot="content">
-        <ion-item *ngFor="let transaction of todayTransaction">
-          <span>Transaksi #{{transaction.id}}</span>
-          <span>Jumlah Produk: {{transaction.items.length}}</span>
-
-          <!-- <ion-label *ngFor="let product of transaction.items">
-            Transaksi #{{transaction.id}} <br />
-            {{product.nama}} <br />
-            Stok: {{product.qty}}
-          </ion-label> -->
-          <ion-label> Total: Rp{{transaction.totalHarga}} </ion-label>
-        </ion-item>
+        <div *ngIf="loadingTransaksi" class="ion-text-center ion-padding">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Memuat transaksi...</p>
+        </div>
+        <div *ngIf="pesanTransaksi != ''" class="ion-text-center ion-padding">
+          <ion-text color="danger">
+            <p>{{pesanTransaksi}}</p>
+          </ion-text>
+          <ion-button [disabled]="loadingTransaksi" (click)="loadTransactions()">
+            Coba Lagi
+          </ion-button>
+        </div>
+        <ng-container *ngIf="!loadingTransaksi && pesanTransaksi == ''">
+          <ion-item *ngIf="todayTransaction.length == 0">
+            <ion-label>
+              Belum ada transaksi hari ini.
+            </ion-label>
+          </ion-item>
+          <ion-item *ngFor="let transaction of todayTransaction">
+            <span>
+              Transaksi #{{transaction.id}}
+            </span>
+            <span>
+              Jumlah Produk: {{transaction.items.length}}
+            </span>
+            <ion-label>
+              Total: Rp{{transaction.totalHarga}}
+            </ion-label>
+          </ion-item>
+        </ng-container>
       </ion-list>
     </ion-accordion>
 
     <ion-accordion>
       <ion-item slot="header" color="light">
         <ion-label>Produk Terlaris</ion-label>
+        <ion-note slot="end" *ngIf="!loadingTransaksi &&
+             pesanTransaksi == '' &&
+             topItems.length > 0">
+          {{topItems[0].nama}}
+        </ion-note>
       </ion-item>
-
       <ion-list slot="content">
-        <ion-item *ngFor="let product of topItems">
-
-          <span>ID : {{product.id}}</span>
-          <span>{{product.nama}}</span>
-          <span>Kuantitas: {{product.qty}}</span>
-
-        </ion-item>
+        <div *ngIf="loadingTransaksi" class="ion-text-center ion-padding">
+          <ion-spinner name="crescent"></ion-spinner>
+          <p>Memuat produk terlaris...</p>
+        </div>
+        <div *ngIf="pesanTransaksi != ''" class="ion-text-center ion-padding">
+          <ion-text color="danger">
+            <p>{{pesanTransaksi}}</p>
+          </ion-text>
+          <ion-button [disabled]="loadingTransaksi" (click)="loadTransactions()">
+            Coba Lagi
+          </ion-button>
+        </div>
+        <ng-container *ngIf="!loadingTransaksi && pesanTransaksi == ''">
+          <ion-item *ngIf="topItems.length == 0">
+            <ion-label>
+              Belum ada data penjualan.
+            </ion-label>
+          </ion-item>
+          <ion-item *ngFor="let product of topItems">
+            <span>ID: {{product.id}}</span>
+            <span>{{product.nama}}</span>
+            <span>Kuantitas: {{product.qty}}</span>
+          </ion-item>
+        </ng-container>
       </ion-list>
     </ion-accordion>
   </ion-accordion-group>

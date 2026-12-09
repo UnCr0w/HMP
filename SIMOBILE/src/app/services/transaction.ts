@@ -1,8 +1,88 @@
 import { getLocaleMonthNames } from '@angular/common';
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+
+export interface ItemTransaksi {
+    id: number;
+    nama: string;
+    hargaJual: number;
+    stok: number;
+    url: string;
+    qty: number;
+}
+export interface Transaksi {
+    id: number;
+    tanggal: string;
+    items: ItemTransaksi[];
+    totalHarga: number;
+}
 
 @Service()
 export class Transaction {
+    private readonly http = inject(HttpClient);
+    private apiUrl: string = "https://ubaya.fun/hybrid/160424021/";
+
+    transactionList(): Observable<Transaksi[]> {
+        return this.http.get<Transaksi[]>(this.apiUrl + "transaksi.php");
+    }
+
+    transactionDetail(id: number): Observable<Transaksi> {
+        return this.http.get<Transaksi>(this.apiUrl + "detail_transaksi.php?id=" + id);
+    }
+
+    getTodayTransaction(history: Transaksi[], todayDate: Date): Transaksi[] {
+        return history.filter((transaction) => {
+            const tanggal = new Date(transaction.tanggal.replace(" ", "T")
+            );
+
+            return (
+                tanggal.getFullYear() === todayDate.getFullYear() &&
+                tanggal.getMonth() === todayDate.getMonth() &&
+                tanggal.getDate() === todayDate.getDate()
+            );
+        });
+    }
+
+    getTopProducts(history: Transaksi[]
+    ): ItemTransaksi[] {
+        const productTotals: ItemTransaksi[] = [];
+        for (let transaction of history) {
+            for (let item of transaction.items) {
+                const existingIndex = productTotals.findIndex(
+                    p => p.id === item.id
+                );
+                if (existingIndex !== -1) {
+                    productTotals[existingIndex].qty += item.qty;
+                } else {
+                    productTotals.push({ ...item });
+                }
+            }
+        }
+        productTotals.sort((a, b) => b.qty - a.qty);
+        return productTotals;
+    }
+
+    getDatesApi(history: Transaksi[]): string[] {
+        const allDates: string[] = [];
+        for (let transaction of history) {
+            const date = transaction.tanggal.substring(0, 10);
+            if (!allDates.includes(date)) {
+                allDates.push(date);
+            }
+        }
+        return allDates;
+    }
+
+    filterRiwayatApi( history: Transaksi[], date: string): Transaksi[] {
+        const temp_riwayat: Transaksi[] = [];
+        for (let transaction of history) {
+            if (transaction.tanggal.substring(0, 10) === date) {
+                temp_riwayat.push(transaction);
+            }
+        }
+        return temp_riwayat;
+    }
 
     lstDay: string[] = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     lstMonth: string[] = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
@@ -369,7 +449,7 @@ export class Transaction {
 
     addToDate(tgl: Date) {
         var id: number = this.dates.length - 1;
-        var lastDate:string = this.dates[0].day + "-" +
+        var lastDate: string = this.dates[0].day + "-" +
             this.dates[0].date + "-" +
             this.dates[0].month + "-" +
             this.dates[0].year;
@@ -378,8 +458,8 @@ export class Transaction {
         var d = tgl.getDate();
         var m = tgl.getMonth() + 1;
         var y = tgl.getFullYear();
-        var newDate:string = h + '-' + d + '-' + m + '-' + y;
-        
+        var newDate: string = h + '-' + d + '-' + m + '-' + y;
+
         if (lastDate != newDate) {
             this.dates.unshift({
                 year: y,

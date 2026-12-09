@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { Transaction } from '../services/transaction';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Transaction, Transaksi } from '../services/transaction';
 import { AnimationController } from '@ionic/angular';
 
 @Component({
@@ -9,21 +9,48 @@ import { AnimationController } from '@ionic/angular';
   standalone: false,
 })
 export class RiwayatPage implements OnInit {
-  riwayat: any[] = [];
-  allDates: any[] = [];
+  riwayat: Transaksi[] = [];
+  allDates: string[] = [];
   currentDate = new Date();
+  loading: boolean = false;
+  pesanApi: string = "";
 
 
-  constructor(private transactionService: Transaction, private animationCtrl: AnimationController,) { }
+  constructor(private transactionService: Transaction, private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+
+  ionViewWillEnter() {
+    this.loadRiwayat();
+  }
+
+  loadRiwayat() {
+    this.loading = true;
+    this.pesanApi = "";
+    this.transactionService.transactionList()
+      .subscribe({
+        next: (data) => {
+          this.riwayat = data;
+          this.allDates =
+            this.transactionService.getDatesApi(
+              this.riwayat
+            );
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.log("Error riwayat:", err);
+          this.pesanApi =
+            "Gagal mengambil riwayat transaksi. " +
+            "Periksa koneksi internet atau server.";
+          this.loading = false;
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
 
   ngOnInit() {
-    this.riwayat = this.transactionService.getHistory();
-    this.allDates = this.transactionService.dates;
   }
-  refreshData() {
-    this.riwayat = this.transactionService.getHistory();
-    this.allDates = this.transactionService.dates;
-  }
+  
   ionViewDidEnter() {
     setTimeout(() => {
       this.easeUp();
@@ -51,11 +78,13 @@ export class RiwayatPage implements OnInit {
     }
   }
 
-  filter(date: any): any[]{
-    return this.transactionService.filterRiwayat(date);
+  filter(date: string): Transaksi[] {
+    return this.transactionService.filterRiwayatApi(this.riwayat, date);
   }
 
-  formatToInd(date:any){
-    return this.transactionService.formatInd(date);
+  formatToInd(date: string): string {
+    return this.transactionService.dateFormatInd(
+      new Date(date + "T00:00:00")
+    );
   }
 }
