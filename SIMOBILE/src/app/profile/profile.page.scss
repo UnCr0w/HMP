@@ -20,28 +20,86 @@ ion-avatar {
 // }
 
 .up {
-    margin-top: -60px;
-    z-index: -1;
-    //border: 2px solid white;
+    width: 90%;
+    max-width: 500px;
+    margin: -40px auto 20px;
+    position: relative;
+    z-index: 1;
 }
 
 .center-spaced {
-    width: 400px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
     text-align: left;
-    margin-left: 40%;
-    margin-top: 60px;
-    //border: 2px solid white;
 }
 
+.center-spaced ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    width: 100%;
+}
+
+
 .center-spaced span {
+    display: inline-block;
     width: 35%;
-    order: 2px solid white;
+    flex-shrink: 0;
+}
+
+
+.center-spaced ion-input {
+    flex: 1;
+    min-width: 0;
 }
 
 .center-spaced ion-button {
     width: 100%;
 }
 
-.center-spaced ion-input {
-    width: 60%;
+.center-spaced ion-button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+@media screen and (min-width: 601px) and (max-width: 1024px) {
+    .up {
+        width: 80%;
+        max-width: 500px;
+    }
+
+    ion-avatar {
+        width: 110px;
+        height: 110px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    #frame {
+        margin-top: 15px;
+    }
+
+    ion-avatar {
+        width: 90px;
+        height: 90px;
+    }
+
+    .up {
+        width: 95%;
+        max-width: 400px;
+        margin: -30px auto 15px;
+    }
+
+    .center-spaced {
+        padding: 12px;
+    }
+
+    .center-spaced span {
+        width: 35%;
+        font-size: 13px;
+    }
+
+    .center-spaced ion-input {
+        font-size: 14px;
+    }
 }

@@ -1,42 +1,172 @@
+ion-card {
+    width: 95%;
+    max-width: 1100px;
+    margin: 20px auto;
+    border-radius: 16px;
+    box-sizing: border-box;
+}
+
 ion-card-title {
     padding: 10px;
-    font-size: 40px;
+    font-size: 32px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+
+#info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    width: 100%;
+    align-items: start;
 }
 
 #left {
-    float: left;
-    width: 70%;
+    width: 100%;
+    min-width: 0;
 }
 
 #left ion-item {
-    margin: 30px 10px;
+    width: 100%;
+    margin: 12px 0;
+    --padding-start: 10px;
+    --inner-padding-end: 10px;
 }
 
 #left ion-item span {
-    width: 50%;
+    display: inline-block;
+    width: 35%;
+    flex-shrink: 0;
 }
 
 #left ion-item ion-input,
 #left ion-item ion-select {
-    width: 50%;
+    flex: 1;
+    min-width: 0;
 }
 
 #right {
-    float: left;
-    margin: 10px;
-
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 10px;
+    box-sizing: border-box;
 }
 
 #right ion-img {
-    width: 400px;
-    height: 400px;
-    margin: 10px 25px;
+    width: 100%;
+    max-width: 400px;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+#right ion-img::part(image) {
     object-fit: cover;
 }
 
 #btnSimpan {
-    clear: both;
     width: 100%;
-    height: 50px;
+    height: 48px;
     font-size: 15px;
+    margin: 10px 0;
+}
+
+ion-card-content > ion-item {
+    --padding-start: 0;
+    --inner-padding-end: 0;
+}
+
+@media screen and (min-width: 601px) and (max-width: 1024px) {
+
+    ion-card {
+        width: 95%;
+    }
+
+    #info {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    #left ion-item {
+        font-size: 14px;
+    }
+
+    #left ion-item span {
+        width: 40%;
+    }
+
+    #right ion-img {
+        max-width: 300px;
+    }
+
+    ion-card-title {
+        font-size: 26px;
+    }
+}
+
+@media screen and (max-width: 600px) {
+
+    ion-card {
+        width: 95%;
+        margin: 12px auto;
+    }
+
+    ion-card-title {
+        font-size: 22px;
+        padding: 8px;
+    }
+
+    #info {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    /* Image on top */
+    #right {
+        grid-row: 1;
+        padding: 5px;
+    }
+
+    #right ion-img {
+        width: 100%;
+        max-width: 260px;
+        aspect-ratio: 1 / 1;
+        height: auto;
+        margin: 0 auto;
+    }
+
+    /* Form below image */
+    #left {
+        grid-row: 2;
+    }
+
+    #left ion-item {
+        margin: 8px 0;
+        font-size: 13px;
+        --min-height: 48px;
+    }
+
+    #left ion-item span {
+        width: 35%;
+    }
+
+    #left ion-item ion-input,
+    #left ion-item ion-select {
+        font-size: 13px;
+    }
+
+    #btnSimpan {
+        height: 42px;
+        font-size: 14px;
+    }
+
+    ion-card-content {
+        padding: 10px;
+    }
 }
