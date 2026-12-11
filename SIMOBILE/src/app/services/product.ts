@@ -1,5 +1,5 @@
 import { Service, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Produk {
@@ -10,6 +10,12 @@ export interface Produk {
   stok: number;
   kategori: string;
   url: string;
+}
+
+export interface ResponseProduk {
+  result: string;
+  message?: string;
+  id?: number;
 }
 
 @Service()
@@ -145,21 +151,26 @@ export class Product {
   temp_products: any[] = this.products;
   arr_kategori: string[] = ["Snack", "Makanan", "Minuman", "Bahan Pokok", "Kebutuhan Rumah"];
 
-  saveProduct(
-    id: number,
+  updateProduct(
+    n_id: number,
     n_nama: string,
     n_hargaBeli: number,
     n_hargaJual: number,
     n_stok: number,
     n_kategori: string,
     n_url: string
-  ) {
-    this.products[id].nama = n_nama;
-    this.products[id].hargaBeli = n_hargaBeli;
-    this.products[id].hargaJual = n_hargaJual;
-    this.products[id].stok = n_stok;
-    this.products[id].kategori = n_kategori;
-    this.products[id].url = n_url;
+  ): Observable<ResponseProduk> {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('id', n_id.toString());
+    body.set('nama', n_nama);
+    body.set('hargaBeli', n_hargaBeli.toString());
+    body.set('hargaJual', n_hargaJual.toString());
+    body.set('stok', n_stok.toString());
+    body.set('kategori', n_kategori);
+    body.set('url', n_url);
+    const urlEncodedData = body.toString();
+    return this.http.post<ResponseProduk>(this.apiUrl + "update_produk.php", urlEncodedData, { headers });
   }
 
   addProduct(
@@ -169,20 +180,30 @@ export class Product {
     n_stok: number,
     n_kategori: string,
     n_url: string
-  ) {
-    this.products.push({
-      id: this.products.length + 1,
-      hargaBeli: n_hargaBeli,
-      nama: n_nama,
-      hargaJual: n_hargaJual,
-      stok: n_stok,
-      kategori: n_kategori,
-      url: n_url
-    })
+  ): Observable<ResponseProduk> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/x-www-form-urlencoded'
+    });
+    const body = new URLSearchParams();
+    body.set('nama', n_nama);
+    body.set('hargaBeli', n_hargaBeli.toString());
+    body.set('hargaJual', n_hargaJual.toString());
+    body.set('stok', n_stok.toString());
+    body.set('kategori', n_kategori);
+    body.set('url', n_url);
+    const urlEncodedData = body.toString();
+    return this.http.post<ResponseProduk>(this.apiUrl + "tambah_produk.php", urlEncodedData,
+      { headers });
   }
 
-  deleteProduct(id: number) {
-
+  deleteProduct(
+    n_id: number
+  ): Observable<ResponseProduk> {
+    const headers = new HttpHeaders({'Content-Type': 'application/x-www-form-urlencoded'});
+    const body = new URLSearchParams();
+    body.set('id', n_id.toString());
+    const urlEncodedData = body.toString();
+    return this.http.post<ResponseProduk>(this.apiUrl + "delete_produk.php", urlEncodedData,{ headers });
   }
 
   setBadge(type: string): string {

@@ -18,7 +18,7 @@
     <ion-card-header>
       <ion-card-title>
         {{new_nama}}
-        <ion-chip  *ngIf="new_kategori != ''" color="{{badge(new_kategori)}}">
+        <ion-chip *ngIf="new_kategori != ''" color="{{badge(new_kategori)}}">
           {{new_kategori}}
         </ion-chip>
       </ion-card-title>
@@ -33,7 +33,7 @@
               <ion-input [(ngModel)]="new_nama" placeholder="Produk"></ion-input>
             </ion-item>
 
-             <ion-item>
+            <ion-item>
               <span>Harga Beli</span>:&nbsp;
               <ion-input type="number" [(ngModel)]="new_hargaBeli" placeholder="0"></ion-input>
             </ion-item>
@@ -70,12 +70,15 @@
 
       </ion-list>
       <ion-item>
-        <ion-button id="btnSimpan" (click)="addProduk()">Simpan
-          <ion-alert trigger="btnSimpan" header="Tambah Produk" message="{{pesan}}"
-            [buttons]="alertButtons"></ion-alert>
+        <ion-button id="btnSimpan" (click)="addProduk()" [disabled]="loading || isAlertOpen">
+          <ion-spinner *ngIf="loading" name="crescent" slot="start">
+          </ion-spinner>
+          {{loading ? 'Menyimpan...' : 'Simpan'}}
         </ion-button>
       </ion-item>
+      <ion-alert [isOpen]="isAlertOpen" header="Tambah Produk" [message]="pesan" [buttons]="alertButtons"
+        [backdropDismiss]="false" (didDismiss)="onAlertDismiss()">
+      </ion-alert>
     </ion-card-content>
   </ion-card>
-
 </ion-content>

@@ -6,6 +6,13 @@
     <ion-title>
       Detail Produk
     </ion-title>
+    <ion-buttons slot="end" *ngIf="produk != null && !isEditting && !loading && pesanApi == ''">
+      <ion-button fill="solid" color="danger" aria-label="Hapus produk" (click)="confirmDelete()" [disabled]="saving ||
+                    deleting || isAlertOpen ||isDeleteConfirmOpen">
+        <ion-spinner *ngIf="deleting" name="crescent"> </ion-spinner>
+        <ion-icon *ngIf="!deleting" name="trash-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
@@ -89,11 +96,10 @@
         </div>
       </ion-list>
 
-      <ion-item>
-        <ion-button (click)="isEditting = true" [disabled]="true">
-          Edit
-        </ion-button>
-      </ion-item>
+      <ion-button (click)="startEdit()"
+        [disabled]="loading || saving || isAlertOpen || isDeleteConfirmOpen || deleting">
+        Edit
+      </ion-button>
 
     </ion-card-content>
 
@@ -104,12 +110,12 @@
 
             <ion-item>
               <span>Nama</span>:&nbsp;
-              <ion-input [(ngModel)]="new_nama" placeholder="Produk"></ion-input>
+              <ion-input [(ngModel)]="new_nama" placeholder="Produk" [disabled]="saving"></ion-input>
             </ion-item>
 
             <ion-item>
               <span>Harga Beli</span>:&nbsp;
-              <ion-input type="number" [(ngModel)]="new_hargaBeli" placeholder="0">
+              <ion-input type="number" [(ngModel)]="new_hargaBeli" placeholder="0" [disabled]="saving">
                 <!-- <ion-note color="danger" *ngIf="new_hargaBeli == null || new_hargaBeli < 0">
                   Agka tidak valid
                 </ion-note> -->
@@ -118,7 +124,7 @@
 
             <ion-item>
               <span>Harga Jual</span>:&nbsp;
-              <ion-input type="number" [(ngModel)]="new_hargaJual" placeholder="0">
+              <ion-input type="number" [(ngModel)]="new_hargaJual" placeholder="0" [disabled]="saving">
                 <!-- <ion-note color="danger" *ngIf="new_hargaJual == null || new_hargaJual < 0">
                   Agka tidak valid
                 </ion-note> -->
@@ -127,7 +133,7 @@
 
             <ion-item>
               <span>Stok</span>:&nbsp;
-              <ion-input type="number" [(ngModel)]="new_stok" placeholder="0">
+              <ion-input type="number" [(ngModel)]="new_stok" placeholder="0" [disabled]="saving">
                 <!-- <ion-note color="danger" *ngIf="new_stock == null || new_stock < 0">
                   Agka tidak valid
                 </ion-note> -->
@@ -136,7 +142,7 @@
 
             <ion-item>
               <span>kategori</span>:&nbsp;
-              <ion-select labelPlacement="stacked" placeholder="Snack" [(ngModel)]="new_kategori">
+              <ion-select labelPlacement="stacked" placeholder="Snack" [(ngModel)]="new_kategori" [disabled]="saving">
                 <ion-select-option *ngFor="let kategori of arr_kategori" [value]="kategori">{{kategori}}
                 </ion-select-option>
               </ion-select>
@@ -144,7 +150,8 @@
 
             <ion-item>
               <span>URL</span>:&nbsp;
-              <ion-input type="url" labelPlacement="floating" label="URL Foto " [(ngModel)]="new_url"></ion-input>
+              <ion-input type="url" labelPlacement="floating" label="URL Foto " [(ngModel)]="new_url"
+                [disabled]="saving"></ion-input>
             </ion-item>
 
           </div>
@@ -155,14 +162,21 @@
 
         </div>
       </ion-list>
-
-      <ion-item>
-        <ion-button id="btnSimpan" (click)="editProduk()">Simpan
-          <ion-alert trigger="btnSimpan" header="Edit Produk" message="{{pesan}}" [buttons]="alertButtons"></ion-alert>
-        </ion-button>
-      </ion-item>
-
+      <ion-button (click)="editProduk()" [disabled]="saving || isAlertOpen">
+        <ion-spinner *ngIf="saving" name="crescent" slot="start">
+        </ion-spinner>
+        {{saving ? 'Menyimpan...' : 'Simpan'}}
+      </ion-button>
+      <ion-button color="medium" (click)="cancelEdit()" [disabled]="saving || isAlertOpen">
+        Batal
+      </ion-button>
     </ion-card-content>
-
+    <ion-alert [isOpen]="isAlertOpen" [header]="alertHeader" [message]="pesan" [buttons]="alertButtons"
+      [backdropDismiss]="false" (didDismiss)="onAlertDismiss()">
+    </ion-alert>
   </ion-card>
+  <ion-alert [isOpen]="isDeleteConfirmOpen" header="Konfirmasi Hapus" [message]="'Apakah kamu yakin ingin menghapus ' +
+             new_nama + '?'" [buttons]="confirmDeleteButtons" [backdropDismiss]="false"
+    (didDismiss)="onDeleteConfirmDismiss($event)">
+  </ion-alert>
 </ion-content>
