@@ -52,11 +52,8 @@ export class ProdukPage implements OnInit {
         this.loading = false;
         this.cdr.markForCheck();
       },
-
       error: () => {
-        this.pesanApi =
-          "Gagal mengambil data produk. " +
-          "Periksa koneksi internet atau server.";
+        this.pesanApi ="Gagal mengambil data produk. Periksa koneksi internet atau server.";
         this.loading = false;
         this.cdr.markForCheck();
       }
@@ -172,6 +169,7 @@ export class ProdukPage implements OnInit {
     }
     return this.cartService.getTotalItem();
   }
+
   updateQty() {
     for (let i = 0; i < this.products.length; i++) {
       this.qty[this.products[i].id] = this.cartService.updateQtyOnPage(this.products[i].id);

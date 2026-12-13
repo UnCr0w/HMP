@@ -18,6 +18,12 @@ export interface ResponseProduk {
   id?: number;
 }
 
+export interface ResponseUpload {
+  result: string;
+  message?: string;
+  url?: string;
+}
+
 @Service()
 export class Product {
 
@@ -87,11 +93,11 @@ export class Product {
   deleteProduct(
     n_id: number
   ): Observable<ResponseProduk> {
-    const headers = new HttpHeaders({'Content-Type': 'application/x-www-form-urlencoded'});
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
     body.set('id', n_id.toString());
     const urlEncodedData = body.toString();
-    return this.http.post<ResponseProduk>(this.apiUrl + "delete_produk.php", urlEncodedData,{ headers });
+    return this.http.post<ResponseProduk>(this.apiUrl + "delete_produk.php", urlEncodedData, { headers });
   }
 
   setBadge(type: string): string {
@@ -123,5 +129,14 @@ export class Product {
       }
     }
     return this.temp_products;
+  }
+
+  uploadImage(p_name: string,p_base64: string): Observable<ResponseUpload> {
+    const headers = new HttpHeaders({'Content-Type':'application/x-www-form-urlencoded'});
+    const body = new URLSearchParams();
+    body.set('name', p_name);
+    body.set('base64', p_base64);
+    const urlEncodedData = body.toString();
+    return this.http.post<ResponseUpload>(this.apiUrl + "upload_image.php", urlEncodedData,{ headers });
   }
 }

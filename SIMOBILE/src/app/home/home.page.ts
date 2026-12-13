@@ -92,13 +92,10 @@ export class HomePage {
 
   changeMode() {
     if (this.isDarkMode) {
-      document.documentElement.classList.add(
-        'ion-palette-dark'
-      );
+      document.documentElement.classList.add('ion-palette-dark');
     } else {
-      document.documentElement.classList.remove(
-        'ion-palette-dark'
-      );
+      document.documentElement.classList.remove('ion-palette-dark');
     }
+    localStorage.setItem('darkMode',this.isDarkMode.toString());
   }
 }

@@ -5,6 +5,15 @@ import { Service } from '@angular/core';
 export class Cart {
   buyItems: any[] = [];
 
+  constructor(){
+    const storedValue = localStorage.getItem('cartItems');
+    this.buyItems = storedValue ? JSON.parse(storedValue): [];
+  }
+
+  saveCart(){
+    localStorage.setItem('cartItems', JSON.stringify(this.buyItems));
+  }
+
   addToCart(product: any, qty: number) {
     //pengecekan produk sudah ada di cart blm
     for (let i = 0; i < this.buyItems.length; i++) {
@@ -14,6 +23,7 @@ export class Cart {
           return;
         }
         this.buyItems[i].qty = qty;
+        this.saveCart();
         return;
       }
     }
@@ -27,12 +37,14 @@ export class Cart {
       url: product.url,
       qty: qty
     });
+    this.saveCart();
   }
   
   deleteItem(id: number) {
     for (let i = 0; i < this.buyItems.length; i++) {
       if (this.buyItems[i].id == id) {
         this.buyItems.splice(i, 1);
+        this.saveCart();
         return;
       }
     }
@@ -65,5 +77,6 @@ export class Cart {
 
   clearCart() {
     this.buyItems = [];
+    localStorage.removeItem('cartItems');
   }
 }
