@@ -15,7 +15,7 @@ export class HomePage {
     private cdr: ChangeDetectorRef
   ) { }
 
-  isDarkMode: boolean = false;
+  isDarkMode: boolean = localStorage.getItem('darkMode') === 'true';
   products: Produk[] = [];
   transactionHistory: Transaksi[] = [];
   todayTransaction: Transaksi[] = [];

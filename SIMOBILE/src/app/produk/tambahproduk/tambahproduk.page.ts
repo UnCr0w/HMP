@@ -17,11 +17,7 @@ export class TambahprodukPage implements OnInit {
   new_kategori: string = "";
   new_url: string = "";
   arr_kategori: string[] = [];
-  public alertButtons = ['OK'];
-  pesan: string = "";
   loading: boolean = false;
-  isAlertOpen: boolean = false;
-  berhasil: boolean = false;
 
   constructor(
     private router: Router, private productService: Product, private cdr: ChangeDetectorRef
@@ -39,21 +35,17 @@ export class TambahprodukPage implements OnInit {
 
 
   addProduk() {
-    if (this.loading || this.isAlertOpen) {
+    if (this.loading) {
       return;
     }
-    this.berhasil = false;
-    // Validasi input
+    //cek input
     if (this.new_nama.trim() == "") {
-      this.showAlert("Nama tidak boleh kosong." );
+      alert("Nama tidak boleh kosong.");
       return;
     }
-    if (
-      this.new_hargaBeli == null ||
-      this.new_hargaJual == null ||
-      this.new_stok == null
+    if (this.new_hargaBeli == null || this.new_hargaJual == null || this.new_stok == null
     ) {
-      this.showAlert("Angka yang dimasukkan tidak valid.");
+      alert("Angka yang dimasukkan tidak valid.");
       return;
     }
     const hargaBeli = Number(this.new_hargaBeli);
@@ -61,75 +53,66 @@ export class TambahprodukPage implements OnInit {
     const stok = Number(this.new_stok);
 
     if (!Number.isInteger(hargaBeli) || !Number.isInteger(hargaJual) || !Number.isInteger(stok)) {
-      this.showAlert( "Harga dan stok harus berupa bilangan bulat.");
+      alert("Harga dan stok harus berupa bilangan bulat.");
       return;
     }
     if (hargaBeli < 0) {
-      this.showAlert("Harga Beli tidak boleh negatif.");
+      alert("Harga Beli tidak boleh negatif.");
       return;
     }
     if (hargaJual < 0) {
-      this.showAlert( "Harga Jual tidak boleh negatif.");
+      alert("Harga Jual tidak boleh negatif.");
       return;
     }
     if (stok < 0) {
-      this.showAlert("Stok tidak boleh negatif.");
+      alert("Stok tidak boleh negatif.");
       return;
     }
     if (this.new_kategori == "") {
-      this.showAlert("Kategori tidak boleh kosong.");
+      alert("Kategori tidak boleh kosong.");
       return;
     }
 
-    // Pengiriman data ke API
+    //post
     this.loading = true;
-    this.productService.addProduct(this.new_nama.trim(),hargaBeli,hargaJual,
+    this.productService.addProduct(this.new_nama.trim(), hargaBeli, hargaJual,
       stok, this.new_kategori, this.new_url || "")
       .subscribe({
-      next: (response) => {
-        this.loading = false;
-        if (response.result === "success") {
-          this.berhasil = true;
-          this.showAlert("Produk berhasil ditambahkan.");
-        } else {
-          this.showAlert(response.message ||"Gagal menambahkan produk.");
+        next: (response) => {
+          this.loading = false;
+          this.cdr.markForCheck();
+          if (response.result === "success") {
+            alert("Produk berhasil ditambahkan.");
+            this.resetForm();
+            this.routerProduk();
+          } else {
+            alert(response.message || "Gagal menambahkan produk.");
+          }
+        },
+
+        error: (err) => {
+
+          this.loading = false;
+          this.cdr.markForCheck();
+
+          console.log(err);
+          alert(err.error?.message || "Gagal menambahkan produk.");
+
         }
-      },
-      error: (err) => {
-        console.log("Error tambah produk:", err);
-        this.loading = false;
-        this.showAlert(err.error?.message || "Gagal menghubungi server. Periksa koneksi internet.");
-      }
-    });
-  }
-
-  showAlert(message: string) {
-    this.pesan = message;
-    this.isAlertOpen = true;
-    this.cdr.markForCheck();
-  }
-
-  onAlertDismiss() {
-    this.isAlertOpen = false;
-    if (this.berhasil) {
-      this.resetForm();
-      this.berhasil = false;
-      this.routerProduk();
-    }
-    this.cdr.markForCheck();
+      });
   }
 
   resetForm() {
-    this.new_nama = "";
-    this.new_hargaBeli = 0;
-    this.new_hargaJual = 0;
-    this.new_stok = 0;
-    this.new_kategori = "";
-    this.new_url = "";
-  }
+          this.new_nama = "";
+          this.new_hargaBeli = 0;
+          this.new_hargaJual = 0;
+          this.new_stok = 0;
+          this.new_kategori = "";
+          this.new_url = "";
+        }
 
   routerProduk() {
-    this.router.navigate(['/produk']);
-  }
+          this.router.navigate(['/produk']);
+        }
 
-}
+      }

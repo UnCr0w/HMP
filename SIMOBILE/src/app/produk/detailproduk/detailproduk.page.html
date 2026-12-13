@@ -7,10 +7,12 @@
       Detail Produk
     </ion-title>
     <ion-buttons slot="end" *ngIf="produk != null && !isEditting && !loading && pesanApi == ''">
-      <ion-button fill="solid" color="danger" aria-label="Hapus produk" (click)="confirmDelete()" [disabled]="saving ||
-                    deleting || isAlertOpen ||isDeleteConfirmOpen">
-        <ion-spinner *ngIf="deleting" name="crescent"> </ion-spinner>
-        <ion-icon *ngIf="!deleting" name="trash-outline" slot="icon-only"></ion-icon>
+      <ion-button fill="solid" color="danger" aria-label="Hapus produk" (click)="confirmDelete()"
+        [disabled]="saving || deleting">
+        <ion-spinner *ngIf="deleting" name="crescent">
+        </ion-spinner>
+        <ion-icon *ngIf="!deleting" name="trash-outline" slot="icon-only">
+        </ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -25,27 +27,20 @@
 
   <!-- Loading -->
   <div *ngIf="loading" class="ion-text-center ion-padding">
-
     <ion-spinner name="crescent"></ion-spinner>
-
     <p>Memuat detail produk...</p>
-
   </div>
 
   <!-- Error -->
   <div *ngIf="pesanApi != ''" class="ion-text-center ion-padding">
-
     <ion-icon name="alert-circle-outline" color="danger">
     </ion-icon>
-
     <ion-text color="danger">
       <p>{{pesanApi}}</p>
     </ion-text>
-
     <ion-button (click)="loadDetail()">
       Coba Lagi
     </ion-button>
-
   </div>
 
   <ion-card *ngIf="produk != null && !loading && pesanApi == ''">
@@ -96,8 +91,7 @@
         </div>
       </ion-list>
 
-      <ion-button (click)="startEdit()"
-        [disabled]="loading || saving || isAlertOpen || isDeleteConfirmOpen || deleting">
+      <ion-button (click)="startEdit()" [disabled]="loading || saving ||deleting">
         Edit
       </ion-button>
 
@@ -162,21 +156,14 @@
 
         </div>
       </ion-list>
-      <ion-button (click)="editProduk()" [disabled]="saving || isAlertOpen">
+      <ion-button (click)="editProduk()" [disabled]="saving">
         <ion-spinner *ngIf="saving" name="crescent" slot="start">
         </ion-spinner>
         {{saving ? 'Menyimpan...' : 'Simpan'}}
       </ion-button>
-      <ion-button color="medium" (click)="cancelEdit()" [disabled]="saving || isAlertOpen">
+      <ion-button color="medium" (click)="cancelEdit()" [disabled]="saving">
         Batal
       </ion-button>
     </ion-card-content>
-    <ion-alert [isOpen]="isAlertOpen" [header]="alertHeader" [message]="pesan" [buttons]="alertButtons"
-      [backdropDismiss]="false" (didDismiss)="onAlertDismiss()">
-    </ion-alert>
   </ion-card>
-  <ion-alert [isOpen]="isDeleteConfirmOpen" header="Konfirmasi Hapus" [message]="'Apakah kamu yakin ingin menghapus ' +
-             new_nama + '?'" [buttons]="confirmDeleteButtons" [backdropDismiss]="false"
-    (didDismiss)="onDeleteConfirmDismiss($event)">
-  </ion-alert>
 </ion-content>

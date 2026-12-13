@@ -12,9 +12,7 @@ import { Cart } from '../../services/cart';
 })
 export class DetailprodukPage implements OnInit {
   id: number = 0;
-
   produk: Produk | null = null;
-
   new_nama: string = "";
   new_hargaBeli: number = 0;
   new_hargaJual: number = 0;
@@ -22,30 +20,12 @@ export class DetailprodukPage implements OnInit {
   new_kategori: string = "";
   new_url: string = "";
   arr_kategori: string[] = [];
-  public alertButtons = ['OK'];
-  pesan: string = "";
+
+  pesanApi: string = "";
   isEditting: boolean = false;
   loading: boolean = false;
-  pesanApi: string = "";
-
   saving: boolean = false;
-  isAlertOpen: boolean = false;
-  berhasil: boolean = false;
-
   deleting: boolean = false;
-  isDeleteConfirmOpen: boolean = false;
-  berhasilHapus: boolean = false;
-  alertHeader: string = "Edit Produk";
-  confirmDeleteButtons = [
-    {
-      text: 'Batal',
-      role: 'cancel'
-    },
-    {
-      text: 'Hapus',
-      role: 'confirm'
-    }
-  ];
 
   constructor(private route: ActivatedRoute, private productService: Product, private cdr: ChangeDetectorRef,
     private router: Router, public cartService: Cart
@@ -121,19 +101,17 @@ export class DetailprodukPage implements OnInit {
   }
 
   editProduk() {
-    if (this.saving || this.isAlertOpen || this.produk == null) {
+    if (this.saving || this.produk == null) {
       return;
     }
-    this.berhasil = false;
 
-    // Validasi input
     if (!this.new_nama?.trim()) {
-      this.showAlert("Nama tidak boleh kosong.");
+      alert("Nama tidak boleh kosong.");
       return;
     }
     if (
       this.new_hargaBeli == null || this.new_hargaJual == null || this.new_stok == null) {
-      this.showAlert("Angka yang dimasukkan tidak valid.");
+      alert("Angka yang dimasukkan tidak valid.");
       return;
     }
     const hargaBeli = Number(this.new_hargaBeli);
@@ -141,23 +119,23 @@ export class DetailprodukPage implements OnInit {
     const stok = Number(this.new_stok);
 
     if (!Number.isInteger(hargaBeli) || !Number.isInteger(hargaJual) || !Number.isInteger(stok)) {
-      this.showAlert("Harga dan stok harus berupa bilangan bulat.");
+      alert("Harga dan stok harus berupa bilangan bulat.");
       return;
     }
     if (hargaBeli < 0) {
-      this.showAlert("Harga Beli tidak boleh negatif.");
+      alert("Harga Beli tidak boleh negatif.");
       return;
     }
     if (hargaJual < 0) {
-      this.showAlert("Harga Jual tidak boleh negatif.");
+      alert("Harga Jual tidak boleh negatif.");
       return;
     }
     if (stok < 0) {
-      this.showAlert("Stok tidak boleh negatif.");
+      alert("Stok tidak boleh negatif.");
       return;
     }
     if (!this.new_kategori) {
-      this.showAlert("Kategori tidak boleh kosong.");
+      alert("Kategori tidak boleh kosong.");
       return;
     }
 
@@ -173,39 +151,33 @@ export class DetailprodukPage implements OnInit {
     ).subscribe({
       next: (response) => {
         this.saving = false;
+        this.cdr.markForCheck();
         if (response.result === "success") {
-          this.berhasil = true;
-          this.showAlert("Produk berhasil diperbarui.");
+          alert("Produk berhasil diperbarui.");
+          this.isEditting = false;
+          this.loadDetail();
         } else {
-          this.showAlert(response.message || "Gagal memperbarui produk.");
+          alert(response.message || "Gagal memperbarui produk.");
         }
       },
       error: (err) => {
-        console.log("Error update produk:", err);
         this.saving = false;
-        this.showAlert(err.error?.message || "Gagal menghubungi server. Periksa koneksi internet.");
+        this.cdr.markForCheck();
+        console.log(err);
+        alert(err.error?.message || "Gagal memperbarui produk.");
       }
     });
   }
 
   confirmDelete() {
-    if (
-      this.produk == null || this.loading || this.saving || this.deleting ||
-      this.isAlertOpen || this.isDeleteConfirmOpen || this.isEditting
-    ) {
+    if (this.produk == null || this.loading || this.saving || this.deleting || this.isEditting) {
       return;
     }
-
     if (this.cartService.updateQtyOnPage(this.id) > 0) {
-      this.showAlert("Produk masih berada di keranjang. Keluarkan produk terlebih dahulu.", "Hapus Produk");
+      alert("Produk masih berada di keranjang. Keluarkan produk terlebih dahulu.");
       return;
     }
-    this.isDeleteConfirmOpen = true;
-  }
-
-  onDeleteConfirmDismiss(event: CustomEvent) {
-    this.isDeleteConfirmOpen = false;
-    if (event.detail.role === 'confirm') {
+    if (confirm("Apakah kamu yakin ingin menghapus produk ini?")) {
       this.deleteProduk(this.id);
     }
   }
@@ -217,52 +189,28 @@ export class DetailprodukPage implements OnInit {
     }
 
     if (this.cartService.updateQtyOnPage(id) > 0) {
-      this.showAlert("Produk masih berada di keranjang. Keluarkan produk terlebih dahulu.");
+      alert("Produk masih berada di keranjang. Keluarkan produk terlebih dahulu.");
       return;
     }
-    this.berhasilHapus = false;
     this.deleting = true;
     this.productService.deleteProduct(id)
       .subscribe({
         next: (response) => {
           this.deleting = false;
+          this.cdr.markForCheck();
           if (response.result === "success") {
-            this.berhasilHapus = true;
-            this.showAlert("Produk berhasil dihapus.", "Hapus Produk ");
+            alert("Produk berhasil dihapus.");
+            this.router.navigate(['/produk']);
           } else {
-            this.showAlert(response.message || "Gagal menghapus produk.", "Hapus Produk");
+            alert(response.message || "Gagal menghapus produk.");
           }
         },
         error: (err) => {
-          console.log("Error delete produk:", err);
           this.deleting = false;
-          this.showAlert(err.error?.message || "Gagal menghubungi server. Periksa koneksi internet.", "Hapus Produk");
+          this.cdr.markForCheck();
+          console.log(err);
+          alert(err.error?.message || "Gagal menghapus produk.");
         }
       });
-  }
-
-  showAlert(message: string, header: string = "Edit Produk") {
-    this.pesan = message;
-    this.alertHeader = header;
-    this.isAlertOpen = true;
-    this.cdr.markForCheck();
-  }
-
-  onAlertDismiss() {
-    this.isAlertOpen = false;
-    // Jika DELETE berhasil
-    if (this.berhasilHapus) {
-      this.berhasilHapus = false;
-      this.router.navigate(['/produk']);
-      this.cdr.markForCheck();
-      return;
-    }
-    // Jika UPDATE berhasil
-    if (this.berhasil) {
-      this.berhasil = false;
-      this.isEditting = false;
-      this.loadDetail();
-    }
-    this.cdr.markForCheck();
   }
 }

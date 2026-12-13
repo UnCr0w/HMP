@@ -70,15 +70,12 @@
 
       </ion-list>
       <ion-item>
-        <ion-button id="btnSimpan" (click)="addProduk()" [disabled]="loading || isAlertOpen">
+        <ion-button id="btnSimpan" (click)="addProduk()" [disabled]="loading">
           <ion-spinner *ngIf="loading" name="crescent" slot="start">
           </ion-spinner>
           {{loading ? 'Menyimpan...' : 'Simpan'}}
         </ion-button>
       </ion-item>
-      <ion-alert [isOpen]="isAlertOpen" header="Tambah Produk" [message]="pesan" [buttons]="alertButtons"
-        [backdropDismiss]="false" (didDismiss)="onAlertDismiss()">
-      </ion-alert>
     </ion-card-content>
   </ion-card>
 </ion-content>
