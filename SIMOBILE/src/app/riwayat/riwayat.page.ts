@@ -1,6 +1,8 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Transaction, Transaksi } from '../services/transaction';
 import { AnimationController } from '@ionic/angular';
+import { Dexieservice } from '../services/dexieservice';
+import { HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-riwayat',
@@ -15,42 +17,80 @@ export class RiwayatPage implements OnInit {
   loading: boolean = false;
   pesanApi: string = "";
 
+  pesanCache: string = "";
+  sinkronUlang: boolean = false;
 
-  constructor(private transactionService: Transaction, private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+
+  constructor(private transactionService: Transaction, private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
 
   ionViewWillEnter() {
     this.loadRiwayat();
   }
 
   loadRiwayat() {
+    if (this.loading) {
+      this.sinkronUlang = true;
+      return;
+    }
     this.loading = true;
     this.pesanApi = "";
-    this.transactionService.transactionList()
-      .subscribe({
-        next: (data) => {
-          this.riwayat = data;
-          this.allDates =
-            this.transactionService.getDatesApi(
-              this.riwayat
-            );
-          this.loading = false;
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.log("Error riwayat:", err);
-          this.pesanApi =
-            "Gagal mengambil riwayat transaksi. " +
-            "Periksa koneksi internet atau server.";
-          this.loading = false;
-          this.cdr.markForCheck();
+    this.pesanCache = "";
+    this.transactionService.transactionList().subscribe({
+      next: async (data) => {
+        this.riwayat = data;
+        this.allDates = this.transactionService.getDatesApi(this.riwayat);
+        try {
+          await this.dex.simpanTransaksi(data);
+        } catch (error) {
+          console.log(error);
+          this.pesanCache = "Cache transaksi gagal disimpan.";
         }
-      });
+        this.selesaiLoad();
+      },
+      error: async (err) => {
+        console.log(err);
+        try {
+          const dataCache = await this.dex.getTransaksi();
+          if (dataCache !== null) {
+            this.riwayat = dataCache;
+            this.allDates = this.transactionService.getDatesApi(this.riwayat);
+            this.pesanCache = "Koneksi terputus. Menampilkan riwayat transaksi terakhir.";
+          } else {
+            this.pesanApi = "Gagal mengambil riwayat. Cache belum tersedia.";
+          }
+        } catch (error) {
+          console.log(error);
+          this.pesanApi = "Gagal mengambil cache riwayat transaksi.";
+        }
+        this.selesaiLoad();
+      }
+    });
+  }
+
+  selesaiLoad() {
+    this.loading = false;
+    this.cdr.markForCheck();
+    if (this.sinkronUlang) {
+      this.sinkronUlang = false;
+      this.loadRiwayat();
+    }
+  }
+
+  @HostListener('window:online')
+  onOnline() {
+    this.loadRiwayat();
+  }
+
+  @HostListener('window:offline')
+  onOffline() {
+    this.loadRiwayat();
   }
 
 
   ngOnInit() {
   }
-  
+
   ionViewDidEnter() {
     setTimeout(() => {
       this.easeUp();

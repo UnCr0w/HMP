@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Product, Produk, } from '../../services/product';
 import { ProdukPage } from '../produk.page';
 import { Cart } from '../../services/cart';
+import { Dexieservice } from '../../services/dexieservice';
 
 @Component({
   selector: 'app-detailproduk',
@@ -27,8 +28,11 @@ export class DetailprodukPage implements OnInit {
   saving: boolean = false;
   deleting: boolean = false;
 
+  pesanCache: string = "";
+  detailDariCache: boolean = false;
+
   constructor(private route: ActivatedRoute, private productService: Product, private cdr: ChangeDetectorRef,
-    private router: Router, public cartService: Cart
+    private router: Router, public cartService: Cart, private dex: Dexieservice
   ) { }
 
   ngOnInit() {
@@ -43,31 +47,41 @@ export class DetailprodukPage implements OnInit {
   loadDetail() {
     this.loading = true;
     this.pesanApi = "";
+    this.pesanCache = "";
+    this.detailDariCache = false;
     this.produk = null;
     this.isEditting = false;
-    this.productService.productDetail(this.id)
-      .subscribe({
-        next: (data) => {
-          this.produk = data;
-          this.setProperties(data);
-          this.loading = false;
-          this.cdr.markForCheck();
-        },
-        error: (err) => {
-          console.log("Error detail produk:", err);
-          if (err.status == 404) {
-            this.pesanApi =
-              "Produk tidak ditemukan.";
-          } else {
-            this.pesanApi =
-              "Gagal mengambil detail produk. " +
-              "Periksa koneksi internet atau server.";
+    this.productService.productDetail(this.id).subscribe({
+      next: (data) => {
+        this.produk = data;
+        this.setProperties(data);
+        this.loading = false;
+        this.cdr.markForCheck();
+      },
+      error: async (err) => {
+        console.log(err);
+        if (err.status == 404) {
+          this.pesanApi = "Produk tidak ditemukan.";
+        } else {
+          try {
+            const dataCache = await this.dex.getDetailProduk(this.id);
+            if (dataCache !== null) {
+              this.produk = dataCache;
+              this.setProperties(dataCache);
+              this.detailDariCache = true;
+              this.pesanCache = "Menampilkan detail produk terakhir.";
+            } else {
+              this.pesanApi = "Gagal mengambil detail. Cache belum tersedia.";
+            }
+          } catch (error) {
+            console.log(error);
+            this.pesanApi = "Gagal mengambil cache detail produk.";
           }
-          this.loading = false;
-          this.cdr.markForCheck();
         }
-      });
-
+        this.loading = false;
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   setProperties(data: Produk) {
@@ -84,6 +98,10 @@ export class DetailprodukPage implements OnInit {
   }
 
   startEdit() {
+    if (this.detailDariCache) {
+      alert("Hubungkan internet dan muat ulang detail produk.");
+      return;
+    }
     if (this.produk != null) {
       this.setProperties(this.produk);
       this.isEditting = true;
@@ -104,7 +122,6 @@ export class DetailprodukPage implements OnInit {
     if (this.saving || this.produk == null) {
       return;
     }
-
     if (!this.new_nama?.trim()) {
       alert("Nama tidak boleh kosong.");
       return;

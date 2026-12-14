@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Transaction, Transaksi } from '../../services/transaction';
+import { Dexieservice } from '../../services/dexieservice';
 
 @Component({
   selector: 'app-detailriwayat',
@@ -20,7 +21,10 @@ export class DetailriwayatPage implements OnInit {
   lstMonth: string[] = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-  constructor(private route: ActivatedRoute, private transactionService: Transaction, private cdr: ChangeDetectorRef) { }
+  pesanCache: string = "";
+
+  constructor(private route: ActivatedRoute, private transactionService: Transaction,
+    private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -32,6 +36,7 @@ export class DetailriwayatPage implements OnInit {
   loadDetail() {
     this.loading = true;
     this.pesanApi = "";
+    this.pesanCache = "";
     this.transaksi = null;
     this.transactionService.transactionDetail(this.id).subscribe({
       next: (data) => {
@@ -39,12 +44,23 @@ export class DetailriwayatPage implements OnInit {
         this.loading = false;
         this.cdr.markForCheck();
       },
-      error: (err) => {
-        console.log("Error detail transaksi:", err);
+      error: async (err) => {
+        console.log(err);
         if (err.status == 404) {
-          this.pesanApi = "Transaksi tidak ditemukan.";
+          this.pesanApi ="Transaksi tidak ditemukan.";
         } else {
-          this.pesanApi = "Gagal mengambil detail transaksi. Periksa koneksi internet atau server.";
+          try {
+            const dataCache = await this.dex.getDetailTransaksi(this.id);
+            if (dataCache !== null) {
+              this.transaksi = dataCache;
+              this.pesanCache = "Menampilkan detail transaksi terakhir.";
+            } else {
+              this.pesanApi = "Gagal mengambil detail transaksi. Cache belum tersedia.";
+            }
+          } catch (error) {
+            console.log(error);
+            this.pesanApi = "Gagal mengambil cache detail transaksi.";
+          }
         }
         this.loading = false;
         this.cdr.markForCheck();

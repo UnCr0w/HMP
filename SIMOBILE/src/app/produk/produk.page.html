@@ -4,8 +4,6 @@
     <ion-buttons slot="end">
       <ion-button id="btnKeranajang" (click)="openedKeranjang = true" routerLink="{{routerKeranjang()}}">
         <ion-icon name="cart-outline"></ion-icon>
-        <ion-alert *ngIf="problemQty" trigger="btnKeranajang" header="Keranjang" message="{{pesan}}"
-          [buttons]="alertButtons" routerLink="keranjang"></ion-alert>
         <ion-badge color="danger">{{totalItem()}}</ion-badge>
       </ion-button>
     </ion-buttons>
@@ -40,30 +38,29 @@
 
   <!-- Loading Indicator -->
   <div *ngIf="loading" class="ion-text-center ion-padding">
-
     <ion-spinner name="crescent"></ion-spinner>
-
     <p>Memuat data produk...</p>
-
   </div>
 
   <!-- Error Handling -->
   <div *ngIf="pesanApi != ''" class="ion-text-center ion-padding">
-
-    <ion-icon name="alert-circle-outline" color="danger">
-    </ion-icon>
-
+    <ion-icon name="alert-circle-outline" color="danger"></ion-icon>
     <ion-text color="danger">
       <p>{{pesanApi}}</p>
     </ion-text>
-
     <ion-button (click)="loadProducts()">
       Coba Lagi
     </ion-button>
-
   </div>
-  <div id="card-container" [hidden]="loading || pesanApi != ''">
 
+  <ion-item *ngIf="pesanCache != ''" color="warning" lines="none">
+    <ion-icon name="information-circle-outline" slot="start"></ion-icon>
+    <ion-label class="ion-text-wrap">
+      {{pesanCache}}
+    </ion-label>
+  </ion-item>
+
+  <div id="card-container" [hidden]="loading || pesanApi != ''">
     <ion-card *ngFor="let product of filter(); let i = index" class="card-product">
       <ion-card-header routerLink="{{routerDetail(product)}}">
         <ion-item>

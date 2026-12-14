@@ -8,7 +8,7 @@
     </ion-title>
     <ion-buttons slot="end" *ngIf="produk != null && !isEditting && !loading && pesanApi == ''">
       <ion-button fill="solid" color="danger" aria-label="Hapus produk" (click)="confirmDelete()"
-        [disabled]="saving || deleting">
+        [disabled]="saving || deleting || detailDariCache">
         <ion-spinner *ngIf="deleting" name="crescent">
         </ion-spinner>
         <ion-icon *ngIf="!deleting" name="trash-outline" slot="icon-only">
@@ -42,6 +42,15 @@
       Coba Lagi
     </ion-button>
   </div>
+
+  <ion-item *ngIf="pesanCache != ''" color="warning" lines="none">
+    <ion-label class="ion-text-wrap">
+      {{pesanCache}}
+    </ion-label>
+    <ion-button (click)="loadDetail()" [disabled]="loading">
+      Coba Lagi
+    </ion-button>
+  </ion-item>
 
   <ion-card *ngIf="produk != null && !loading && pesanApi == ''">
     <ion-card-header>
@@ -91,7 +100,7 @@
         </div>
       </ion-list>
 
-      <ion-button (click)="startEdit()" [disabled]="loading || saving ||deleting">
+      <ion-button (click)="startEdit()" [disabled]="loading || saving ||deleting || detailDariCache">
         Edit
       </ion-button>
 

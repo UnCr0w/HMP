@@ -1,8 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-back-button
-        defaultHref="/riwayat">
+      <ion-back-button defaultHref="/riwayat">
       </ion-back-button>
     </ion-buttons>
     <ion-title>
@@ -37,6 +36,17 @@
       Coba Lagi
     </ion-button>
   </div>
+  <ion-item *ngIf="pesanCache != ''" color="warning" lines="none">
+
+    <ion-icon name="information-circle-outline" slot="start">
+    </ion-icon>
+    <ion-label class="ion-text-wrap">
+      {{pesanCache}}
+    </ion-label>
+    <ion-button (click)="loadDetail()" [disabled]="loading">
+      Coba Lagi
+    </ion-button>
+  </ion-item>
 
   <ion-list *ngIf="transaksi != null && !loading && pesanApi == ''">
     <div id="info">
@@ -67,8 +77,7 @@
         </ion-item>
       </div>
 
-      <ion-card
-        *ngFor="let item of transaksi.items">
+      <ion-card *ngFor="let item of transaksi.items">
         <ion-card class="item-card">
           <div class="left">
             <ion-item>
@@ -94,8 +103,7 @@
           </div>
 
           <div class="right">
-            <ion-img
-              [src]="item.url == ''
+            <ion-img [src]="item.url == ''
                 ? 'https://placehold.net/default.png'
                 : item.url">
             </ion-img>

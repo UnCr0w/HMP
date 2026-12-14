@@ -1,7 +1,8 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Product } from '../services/product';
 import { AnimationController } from '@ionic/angular';
 import { Cart } from '../services/cart';
+import { Dexieservice } from '../services/dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -23,11 +24,13 @@ export class ProdukPage implements OnInit {
   openedKeranjang: boolean = false;
   openedAddProduct: boolean = false;
   problemQty: boolean = false;
-  pesan: string = "";
-  public alertButtons = ['OK'];
+
+  pesanCache: string = "";
+  sinkronUlang: boolean = false;
 
 
-  constructor(private productService: Product, private animationCtrl: AnimationController, public cartService: Cart, private cdr: ChangeDetectorRef) { }
+  constructor(private productService: Product, private animationCtrl: AnimationController,
+    public cartService: Cart, private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
 
   ngOnInit() {
     this.arr_kategori = ["Semua"];
@@ -42,23 +45,68 @@ export class ProdukPage implements OnInit {
   }
 
   loadProducts() {
+    if (this.loading) {
+      this.sinkronUlang = true;
+      return;
+    }
     this.loading = true;
     this.pesanApi = "";
+    this.pesanCache = "";
     this.productService.productList().subscribe({
-      next: (data) => {
+      next: async (data) => {
         this.productService.products = data;
         this.products = data;
         this.updateQty();
-        this.loading = false;
-        this.cdr.markForCheck();
+        //sv ke IndexedDB
+        try {
+          await this.dex.simpanProduk(data);
+        } catch (error) {
+          console.log(error);
+          this.pesanCache = "Produk berhasil dimuat, tetapi cache gagal disimpan.";
+        }
+        this.selesaiLoad();
       },
-      error: () => {
-        this.pesanApi ="Gagal mengambil data produk. Periksa koneksi internet atau server.";
-        this.loading = false;
-        this.cdr.markForCheck();
+      error: async (err) => {
+        console.log(err);
+        //api ggal = ambil data dr indexed
+        try {
+          const dataCache = await this.dex.getProduk();
+          if (dataCache !== null) {
+            this.productService.products = dataCache;
+            this.products = dataCache;
+            this.updateQty();
+            this.pesanCache = "Koneksi ke server gagal. Menampilkan daftar produk terakhir.";
+          } else {
+            this.pesanApi = "Gagal memuat produk. Data offline belum tersedia.";
+          }
+        } catch (error) {
+          console.log(error);
+          this.pesanApi = "Gagal mengambil produk dari IndexedDB.";
+        }
+        this.selesaiLoad();
       }
     });
+  }
 
+  selesaiLoad() {
+    this.loading = false;
+    this.cdr.markForCheck();
+    if (this.sinkronUlang) {
+      this.sinkronUlang = false;
+      this.loadProducts();
+    }
+  }
+
+  @HostListener('window:online')
+  onOnline() {
+    console.log("Internet kembali tersedia.");
+    this.loadProducts();
+  }
+
+  @HostListener('window:offline')
+  onOffline() {
+    console.log("Internet terputus.");
+    this.loadProducts();
   }
 
   ionViewDidEnter() {
@@ -104,10 +152,9 @@ export class ProdukPage implements OnInit {
       }
     }
     if (this.problemQty) {
-      this.pesan = "Terdapat jumlah produk yang tidak valid. Jumlah produk akan disesuaikan."
+      alert("Terdapat jumlah produk yang tidak valid. Jumlah produk akan disesuaikan.");
       return "/produk";
     } else {
-      this.pesan = "";
       return "keranjang";
     }
   }
