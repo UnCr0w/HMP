@@ -1,4 +1,5 @@
 import { Component, AfterViewInit } from '@angular/core';
+import { HostListener } from '@angular/core';
 import * as L from 'leaflet';
 
 interface CabangToko {
@@ -84,4 +85,17 @@ export class CabangPage implements AfterViewInit {
       this.map.flyTo([cabang.lat, cabang.lon], 15);
     }
   }
+
+  haveConnection: boolean = navigator.onLine;
+
+  @HostListener('window:online')
+  onOnline() {
+    this.haveConnection = true;
+  }
+
+  @HostListener('window:offline')
+  onOffline() {
+    this.haveConnection = false;
+  }
+
 }

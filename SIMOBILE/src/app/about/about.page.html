@@ -13,6 +13,13 @@
       <ion-title size="large">about</ion-title>
     </ion-toolbar>
   </ion-header>
+  <ion-item *ngIf="!haveConnection" color="warning" lines="none">
+    <ion-icon name="information-circle-outline" slot="start">
+    </ion-icon>
+    <ion-label class="ion-text-wrap">
+      Koneksi terputus. Menampilkan data terakhir.
+    </ion-label>
+  </ion-item>
   <h1>SIMOBILE</h1>
   <ion-list class="center-spaced">
     Aplikasi Simobile adalah sebuah aplikasi yang digunakan untuk membantu sistem penjualan barang.

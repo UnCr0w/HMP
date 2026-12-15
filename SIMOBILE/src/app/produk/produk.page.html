@@ -46,7 +46,7 @@
       </ion-input>
       <ion-icon name="search-outline"></ion-icon>
 
-      <ion-button slot="end" id="btnTambahProduk" routerLink="tambahproduk" [disabled]="totalItem() != 0 || pesanApi == ''"
+      <ion-button slot="end" id="btnTambahProduk" routerLink="tambahproduk" [disabled]="totalItem() != 0 || !haveConnection"
         (click)="openedAddProduct = true; ">
         <!-- Tambah -->
         <ion-icon name="add-outline"></ion-icon>
@@ -93,7 +93,7 @@
             Detail</ion-button>
         </ion-item>
         <ion-item *ngIf="this.qty[product.id] == 0" class="product-btn">
-          <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0 || pesanApi == ''">Add to Cart</ion-button>
+          <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0 || !haveConnection">Add to Cart</ion-button>
         </ion-item>
         <ion-item *ngIf="qty[product.id] == null || qty[product.id] > 0 || qty[product.id] < 0" id="add-qty">
           <ion-button (click)="removeQty(product)" [disabled]="qty[product.id] <= 0"><ion-icon

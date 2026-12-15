@@ -28,6 +28,8 @@ export class ProdukPage implements OnInit {
   pesanCache: string = "";
   sinkronUlang: boolean = false;
 
+  haveConnection: boolean = navigator.onLine;
+
 
   constructor(private productService: Product, private animationCtrl: AnimationController,
     public cartService: Cart, private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
@@ -100,12 +102,14 @@ export class ProdukPage implements OnInit {
   @HostListener('window:online')
   onOnline() {
     console.log("Internet kembali tersedia.");
+    this.haveConnection = true;
     this.loadProducts();
   }
 
   @HostListener('window:offline')
   onOffline() {
     console.log("Internet terputus.");
+    this.haveConnection = false;
     this.loadProducts();
   }
 
