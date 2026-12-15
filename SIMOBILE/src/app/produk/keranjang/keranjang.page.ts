@@ -11,40 +11,62 @@ import { AnimationController } from '@ionic/angular';
   standalone: false,
 })
 export class KeranjangPage implements OnInit {
-
+  pesan: string = '';
+  alertButtons = [
+    {
+      text: 'OK',
+      role: 'confirm',
+      handler: () => {
+        this.routerProduk();
+      },
+    },
+  ];
   animasiJalan: boolean = false;
   loading: boolean = false;
 
-  constructor(public cartService: Cart, private transactionService: Transaction, private router: Router,
-    private animationCtrl: AnimationController, private cdr: ChangeDetectorRef) { }
+  constructor(
+    public cartService: Cart,
+    private transactionService: Transaction,
+    private router: Router,
+    private animationCtrl: AnimationController,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   checkout() {
-    if (this.loading || this.animasiJalan || this.cartService.buyItems.length == 0) {
+    if (
+      this.loading ||
+      this.animasiJalan ||
+      this.cartService.buyItems.length == 0
+    ) {
       return;
     }
     this.loading = true;
-    this.transactionService.addTransaction(this.cartService.buyItems).subscribe({
-      next: (response) => {
-        this.loading = false;
-        this.cdr.markForCheck();
-        if (response.result === "success") {
-          this.cartService.clearCart();
-          alert("Transaksi berhasil dilakukan.");
-          this.router.navigate(['/produk']);
-        } else {
-          alert(response.message || "Gagal menyimpan transaksi.");
-        }
-      },
-      error: (err) => {
-        this.loading = false;
-        this.cdr.markForCheck();
-        console.log(err);
-        alert(err.error?.message ||"Gagal melakukan transaksi. Periksa riwayat sebelum checkout ulang.");
-      }
-    });
+    this.transactionService
+      .addTransaction(this.cartService.buyItems)
+      .subscribe({
+        next: (response) => {
+          this.loading = false;
+          this.cdr.markForCheck();
+          if (response.result === 'success') {
+            this.cartService.clearCart();
+            alert('Transaksi berhasil dilakukan.');
+            this.router.navigate(['/produk']);
+          } else {
+            alert(response.message || 'Gagal menyimpan transaksi.');
+          }
+        },
+        error: (err) => {
+          this.loading = false;
+          this.cdr.markForCheck();
+          console.log(err);
+          alert(
+            err.error?.message ||
+              'Gagal melakukan transaksi. Periksa riwayat sebelum checkout ulang.',
+          );
+        },
+      });
   }
 
   hapus(id: number) {
@@ -59,9 +81,27 @@ export class KeranjangPage implements OnInit {
       .duration(500)
       .easing('ease-in-out')
       .keyframes([
-        { offset: 0, transform: 'translateX(0)', opacity: 1, height: tinggi + 'px', minHeight: tinggi + 'px' },
-        { offset: 0.6, transform: 'translateX(-100%)', opacity: 0, height: tinggi + 'px', minHeight: tinggi + 'px' },
-        { offset: 1, transform: 'translateX(-100%)', opacity: 0, height: '0px', minHeight: '0px' },
+        {
+          offset: 0,
+          transform: 'translateX(0)',
+          opacity: 1,
+          height: tinggi + 'px',
+          minHeight: tinggi + 'px',
+        },
+        {
+          offset: 0.6,
+          transform: 'translateX(-100%)',
+          opacity: 0,
+          height: tinggi + 'px',
+          minHeight: tinggi + 'px',
+        },
+        {
+          offset: 1,
+          transform: 'translateX(-100%)',
+          opacity: 0,
+          height: '0px',
+          minHeight: '0px',
+        },
       ]);
 
     animation.onFinish(() => {
@@ -76,6 +116,4 @@ export class KeranjangPage implements OnInit {
   routerProduk() {
     this.router.navigate(['/produk']);
   }
-
-
 }
