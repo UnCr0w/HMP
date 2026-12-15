@@ -12,6 +12,7 @@ const routes: Routes = [
     pathMatch: 'full'
   },
   {
+<<<<<<< Updated upstream
     path: 'produk',
     loadChildren: () => import('./produk/produk.module').then( m => m.ProdukPageModule)
   },
@@ -25,6 +26,11 @@ const routes: Routes = [
   },
   
 ];
+=======
+    path: 'cabang',
+    loadChildren: () => import('./cabang/cabang.module').then( m => m.CabangPageModule)
+  },
+>>>>>>> Stashed changes
 
 @NgModule({
   imports: [

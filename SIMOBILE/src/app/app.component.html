@@ -8,7 +8,7 @@
     <ion-content class="ion-padding">
       <ion-list>
         <ion-menu-toggle>
-          <ion-item routerLink="/dashboard">
+          <ion-item routerLink="/home">
             <ion-icon name="home" slot="start"></ion-icon>
             <ion-label>Dashboard</ion-label>
           </ion-item>
@@ -18,6 +18,13 @@
           <ion-item routerLink="/list">
             <ion-icon name="help-circle-outline" slot="start"></ion-icon>
             <ion-label>About</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+
+        <ion-menu-toggle>
+          <ion-item routerLink="/cabang">
+            <ion-icon name="map-outline" slot="start"></ion-icon>
+            <ion-label>Lokasi Cabang</ion-label>
           </ion-item>
         </ion-menu-toggle>
 
@@ -52,11 +59,9 @@
       </ion-list>
     </ion-content>
   </ion-menu>
-  <ion-router-outlet id="main-content"></ion-router-outlet>
 
-  <ion-tabs>
+  <ion-tabs id="main-content">
     <ion-tab-bar slot="bottom">
-
       <ion-tab-button tab="home">
         <ion-icon name="home"></ion-icon>
         <ion-label>Dashboard</ion-label>
