@@ -1,0 +1,26 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Lokasi Cabang Toko Bu Marni</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div id="map"></div>
+
+  <ion-list>
+    <ion-list-header>
+      <ion-label>Daftar Cabang (Klik marker di peta untuk detail)</ion-label>
+    </ion-list-header>
+    <ion-item *ngFor="let c of daftarCabang" button (click)="fokusCabang(c)">
+      <ion-icon name="storefront-outline" slot="start"></ion-icon>
+      <ion-label>
+        <h2>{{ c.nama }}</h2>
+        <p>{{ c.alamat }}</p>
+        <p>Jam Buka: {{ c.jamOperasional }}</p>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+</ion-content>

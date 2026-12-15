@@ -18,7 +18,7 @@
     <ion-card-header>
       <ion-card-title>
         {{new_nama}}
-        <ion-chip  *ngIf="new_kategori != ''" color="{{badge(new_kategori)}}">
+        <ion-chip *ngIf="new_kategori != ''" color="{{badge(new_kategori)}}">
           {{new_kategori}}
         </ion-chip>
       </ion-card-title>
@@ -33,7 +33,7 @@
               <ion-input [(ngModel)]="new_nama" placeholder="Produk"></ion-input>
             </ion-item>
 
-             <ion-item>
+            <ion-item>
               <span>Harga Beli</span>:&nbsp;
               <ion-input type="number" [(ngModel)]="new_hargaBeli" placeholder="0"></ion-input>
             </ion-item>
@@ -57,25 +57,44 @@
             </ion-item>
 
             <ion-item>
-              <span>URL</span>:&nbsp;
-              <ion-input type="url" labelPlacement="floating" label="URL Foto " [(ngModel)]="new_url"></ion-input>
+              <ion-radio-group [(ngModel)]="imageType">
+                <ion-radio value="URL" justify="start" labelPlacement="end">
+                  URL
+                </ion-radio>
+                <ion-radio value="Camera" justify="start" labelPlacement="end">
+                  Camera
+                </ion-radio>
+              </ion-radio-group>
             </ion-item>
-          </div>
+          
+            <ion-item *ngIf="imageType == 'URL'">
+              <ion-input [(ngModel)]="new_url" label="URL" labelPlacement="floating">
+              </ion-input>
+            </ion-item>
+            <ion-img *ngIf="imageType == 'URL' && new_url" [src]="new_url">
+            </ion-img>
 
-          <div id="right">
-            <ion-img [src]="new_url == '' ? 'https://placehold.net/default.png' : new_url"></ion-img>
+            <ion-item *ngIf="imageType == 'Camera'">
+              <ion-button (click)="captureImage()" [disabled]="loading">
+                <ion-icon name="camera-outline" slot="start">
+                </ion-icon>
+                Ambil Foto
+              </ion-button>
+            </ion-item>
+            <ion-img *ngIf="imageType == 'Camera' && base64" [src]="base64">
+            </ion-img>
           </div>
         </div>
 
 
       </ion-list>
       <ion-item>
-        <ion-button id="btnSimpan" (click)="addProduk()">Simpan
-          <ion-alert trigger="btnSimpan" header="Tambah Produk" message="{{pesan}}"
-            [buttons]="alertButtons"></ion-alert>
+        <ion-button id="btnSimpan" (click)="addProduk()" [disabled]="loading">
+          <ion-spinner *ngIf="loading" name="crescent" slot="start">
+          </ion-spinner>
+          {{loading ? 'Menyimpan...' : 'Simpan'}}
         </ion-button>
       </ion-item>
     </ion-card-content>
   </ion-card>
-
 </ion-content>

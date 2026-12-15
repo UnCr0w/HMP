@@ -20,12 +20,21 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-item *ngIf="pesanCacheProduk != '' || pesanCacheTransaksi != ''" color="warning" lines="none">
+    <ion-icon name="information-circle-outline" slot="start">
+    </ion-icon>
+    <ion-label class="ion-text-wrap">
+      Koneksi terputus. Menampilkan data terakhir.
+    </ion-label>
+  </ion-item>
+
   <ion-accordion-group expand="inset">
     <ion-item lines="none">
       <ion-label class="ion-text-wrap">
         <strong>Ringkasan</strong>
       </ion-label>
     </ion-item>
+
 
     <ion-accordion>
       <ion-item slot="header" color="light">

@@ -38,6 +38,14 @@
     <p>Belum ada riwayat transaksi.</p>
   </div>
 
+  <ion-item *ngIf="pesanCache != ''" color="warning" lines="none">
+    <ion-icon name="information-circle-outline" slot="start">
+    </ion-icon>
+    <ion-label class="ion-text-wrap">
+      {{pesanCache}}
+    </ion-label>
+  </ion-item>
+
   <!-- Riwayat Transaksi -->
   <ion-list id="riwayat-list" [hidden]="loading || pesanApi != ''">
     <div *ngFor="let date of allDates" class="card-container">
