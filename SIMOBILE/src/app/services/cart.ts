@@ -35,11 +35,13 @@ export class Cart {
       hargaJual: product.hargaJual,
       stok: product.stok,
       url: product.url,
-      qty: qty
+      qty: qty,
+      kategori: product.kategori
+
     });
     this.saveCart();
   }
-  
+
   deleteItem(id: number) {
     for (let i = 0; i < this.buyItems.length; i++) {
       if (this.buyItems[i].id == id) {
