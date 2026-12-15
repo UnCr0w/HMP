@@ -17,31 +17,6 @@
     </ion-toolbar>
   </ion-header>
 
-  <div id="top-container">
-    <ion-item id="search-bar">
-      <ion-select label="" labelPlacement="stacked" placeholder="Snack" [(ngModel)]="kategori">
-        <ion-select-option *ngFor="let kategori of arr_kategori" [value]="kategori">{{kategori}}
-        </ion-select-option>
-      </ion-select>
-
-      <ion-input labelPlacement="end" placeholder="Cari Produk" [(ngModel)]="keyword">
-      </ion-input>
-      <ion-icon name="search-outline"></ion-icon>
-
-      <ion-button slot="end" id="btnTambahProduk" routerLink="tambahproduk" [disabled]="totalItem() != 0"
-        (click)="openedAddProduct = true; ">
-        <!-- Tambah -->
-        <ion-icon name="add-outline"></ion-icon>
-      </ion-button>
-    </ion-item>
-  </div>
-
-  <!-- Loading Indicator -->
-  <div *ngIf="loading" class="ion-text-center ion-padding">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p>Memuat data produk...</p>
-  </div>
-
   <!-- Error Handling -->
   <div *ngIf="pesanApi != ''" class="ion-text-center ion-padding">
     <ion-icon name="alert-circle-outline" color="danger"></ion-icon>
@@ -59,6 +34,32 @@
       {{pesanCache}}
     </ion-label>
   </ion-item>
+  
+  <div id="top-container">
+    <ion-item id="search-bar">
+      <ion-select label="" labelPlacement="stacked" placeholder="Snack" [(ngModel)]="kategori">
+        <ion-select-option *ngFor="let kategori of arr_kategori" [value]="kategori">{{kategori}}
+        </ion-select-option>
+      </ion-select>
+
+      <ion-input labelPlacement="end" placeholder="Cari Produk" [(ngModel)]="keyword">
+      </ion-input>
+      <ion-icon name="search-outline"></ion-icon>
+
+      <ion-button slot="end" id="btnTambahProduk" routerLink="tambahproduk" [disabled]="totalItem() != 0 || pesanApi == ''"
+        (click)="openedAddProduct = true; ">
+        <!-- Tambah -->
+        <ion-icon name="add-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div *ngIf="loading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Memuat data produk...</p>
+  </div>
+
 
   <div id="card-container" [hidden]="loading || pesanApi != ''">
     <ion-card *ngFor="let product of filter(); let i = index" class="card-product">
@@ -92,7 +93,7 @@
             Detail</ion-button>
         </ion-item>
         <ion-item *ngIf="this.qty[product.id] == 0" class="product-btn">
-          <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0">Add to Cart</ion-button>
+          <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0 || pesanApi == ''">Add to Cart</ion-button>
         </ion-item>
         <ion-item *ngIf="qty[product.id] == null || qty[product.id] > 0 || qty[product.id] < 0" id="add-qty">
           <ion-button (click)="removeQty(product)" [disabled]="qty[product.id] <= 0"><ion-icon

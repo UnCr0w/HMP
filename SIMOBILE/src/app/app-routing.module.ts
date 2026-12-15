@@ -18,7 +18,8 @@ const routes: Routes = [
   {
     path: 'riwayat',
     loadChildren: () => import('./riwayat/riwayat.module').then( m => m.RiwayatPageModule)
-  },  {
+  },
+  {
     path: 'profile',
     loadChildren: () => import('./profile/profile.module').then( m => m.ProfilePageModule)
   },
