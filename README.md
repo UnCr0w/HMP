@@ -17,9 +17,9 @@ Nyoman Vismaya Thri Adyatma	160424007	A<br>
   2. Buka halaman "https://pwa160424009.ubaya.fun/home"
   3. Jika terdapat popup instalasi (install prompt), tekan tombol "Install" untuk menginstal aplikasi
   4. Jika popup tidak mauncul, maka: 
-    1. Tekan tombol titik tiga (3) di kanan atas atas web browser. 
-    2. Tekan menu "Add to Home Screen".
-    3. Pilih opsi "Install".
+    - 1. Tekan tombol titik tiga (3) di kanan atas atas web browser. 
+    - 2. Tekan menu "Add to Home Screen".
+    - 3. Pilih opsi "Install".
 # Cara Jalankan Aplikasi
  1. Buka VsCode atau aplikasi editor lainnya 
  2. Buka terminal baru 
