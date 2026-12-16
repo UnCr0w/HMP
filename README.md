@@ -13,13 +13,13 @@ Nyoman Vismaya Thri Adyatma	160424007	A<br>
  3. Pindah path ke folder HMP dengan command "cd HMP"
  4. Lakukan "npm install" agar mendapatkan packagesnya
 ### B. Aplikasi Mobile
-1. Buka Web Browser.
-2. Buka halaman "https://pwa160424009.ubaya.fun/home".
-3. Jika terdapat popup instalasi (install prompt), tekan tombol "Install" untuk menginstal aplikasi.
-4. Jika popup tidak muncul, maka: 
-  1. Tekan tombol titik tiga (3) di kanan atas atas web browser. 
-  2. Tekan menu "Add to Home Screen".
-  3. Pilih opsi "Install".
+  1. Buka Web Browser.
+  2. Buka halaman "https://pwa160424009.ubaya.fun/home".
+  3. Jika terdapat popup instalasi (install prompt), tekan tombol "Install" untuk menginstal aplikasi.
+  4. Jika popup tidak muncul, maka: 
+      1) Tekan tombol titik tiga (3) di kanan atas atas web browser. 
+      2) Tekan menu "Add to Home Screen".
+      3) Pilih opsi "Install".
 # Cara Jalankan Aplikasi
  1. Buka VsCode atau aplikasi editor lainnya 
  2. Buka terminal baru 
