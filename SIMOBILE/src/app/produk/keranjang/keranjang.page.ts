@@ -3,6 +3,7 @@ import { Cart } from '../../services/cart';
 import { Transaction } from '../../services/transaction';
 import { Router } from '@angular/router';
 import { AnimationController } from '@ionic/angular';
+import { HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-keranjang',
@@ -24,15 +25,17 @@ export class KeranjangPage implements OnInit {
   animasiJalan: boolean = false;
   loading: boolean = false;
 
+  haveConnection: boolean = navigator.onLine;
+
   constructor(
     public cartService: Cart,
     private transactionService: Transaction,
     private router: Router,
     private animationCtrl: AnimationController,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   checkout() {
     if (
@@ -63,7 +66,7 @@ export class KeranjangPage implements OnInit {
           console.log(err);
           alert(
             err.error?.message ||
-              'Gagal melakukan transaksi. Periksa riwayat sebelum checkout ulang.',
+            'Gagal melakukan transaksi. Periksa riwayat sebelum checkout ulang.',
           );
         },
       });
@@ -115,5 +118,15 @@ export class KeranjangPage implements OnInit {
 
   routerProduk() {
     this.router.navigate(['/produk']);
+  }
+
+  @HostListener('window:online')
+  onOnline() {
+    this.haveConnection = true;
+  }
+
+  @HostListener('window:offline')
+  onOffline() {
+    this.haveConnection = false;
   }
 }

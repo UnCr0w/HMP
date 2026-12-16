@@ -34,7 +34,7 @@
       {{pesanCache}}
     </ion-label>
   </ion-item>
-  
+
   <div id="top-container">
     <ion-item id="search-bar">
       <ion-select label="" labelPlacement="stacked" placeholder="Snack" [(ngModel)]="kategori">
@@ -46,8 +46,8 @@
       </ion-input>
       <ion-icon name="search-outline"></ion-icon>
 
-      <ion-button slot="end" id="btnTambahProduk" routerLink="tambahproduk" [disabled]="totalItem() != 0 || !haveConnection"
-        (click)="openedAddProduct = true; ">
+      <ion-button slot="end" id="btnTambahProduk" routerLink="tambahproduk"
+        [disabled]="totalItem() != 0 || !haveConnection" (click)="openedAddProduct = true; ">
         <!-- Tambah -->
         <ion-icon name="add-outline"></ion-icon>
       </ion-button>
@@ -72,9 +72,8 @@
         </ion-item>
       </ion-card-header>
 
-      <ion-card-content routerLink="{{routerDetail(product)}}">
-        <ion-img routerLink="{{routerDetail(product)}}"
-          [src]="product.url == '' ? 'https://placehold.net/default.png' : product.url"></ion-img>
+      <ion-card-content routerLink="haveConnection ? routerDetail(product) ? null">
+        <ion-img [src]="product.url == '' ? 'https://placehold.net/default.png' : product.url"></ion-img>
 
         <ion-item>
           <span>Harga Beli</span>: Rp.{{product.hargaBeli}}
@@ -89,11 +88,11 @@
 
       <div>
         <ion-item class="product-btn">
-          <ion-button routerLink="detailproduk/{{product.id}}" [disabled]="totalItem() > 0">Lihat
+          <ion-button routerLink="detailproduk/{{product.id}}" [disabled]="totalItem() > 0 || !haveConnection">Lihat
             Detail</ion-button>
         </ion-item>
         <ion-item *ngIf="this.qty[product.id] == 0" class="product-btn">
-          <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0 || !haveConnection">Add to Cart</ion-button>
+          <ion-button (click)="addToCart(product)" [disabled]="product.stok == 0">Add to Cart</ion-button>
         </ion-item>
         <ion-item *ngIf="qty[product.id] == null || qty[product.id] > 0 || qty[product.id] < 0" id="add-qty">
           <ion-button (click)="removeQty(product)" [disabled]="qty[product.id] <= 0"><ion-icon

@@ -14,10 +14,18 @@
     </ion-toolbar>
   </ion-header>
 
+  <ion-item *ngIf="!haveConnection" color="warning" lines="none">
+    <ion-icon name="information-circle-outline" slot="start">
+    </ion-icon>
+    <ion-label class="ion-text-wrap">
+      Koneksi terputus. Menampilkan data terakhir.
+    </ion-label>
+  </ion-item>
+
   <ion-list>
     <ion-item *ngFor="let item of cartService.buyItems" id="item-{{item.id}}">
       <ion-img [src]="item.url == '' ? 'https://placehold.net/default.png' : item.url"
-               [ngStyle]="{'width.px': 80, 'height.px': 80, 'margin-right.px': 16}"></ion-img>
+        [ngStyle]="{'width.px': 80, 'height.px': 80, 'margin-right.px': 16}"></ion-img>
       <ion-label>
         <h2>{{item.nama}}</h2>
         <p>Jumlah: {{item.qty}}</p>
@@ -32,13 +40,17 @@
   <p class="ion-text-center" *ngIf="cartService.buyItems.length == 0">Keranjang kosong</p>
 
   <ion-item *ngIf="cartService.buyItems.length > 0">
-    <ion-label><h1>Total</h1></ion-label>
-    <ion-label slot="end"><h1>Rp{{cartService.getTotalHarga()}}</h1></ion-label>
+    <ion-label>
+      <h1>Total</h1>
+    </ion-label>
+    <ion-label slot="end">
+      <h1>Rp{{cartService.getTotalHarga()}}</h1>
+    </ion-label>
   </ion-item>
 
-  <ion-button id="btnTransaksi" expand="block" *ngIf="cartService.buyItems.length > 0" (click)="checkout()">
+  <ion-button id="btnTransaksi" expand="block" *ngIf="cartService.buyItems.length > 0" (click)="checkout()" [disabled]="!haveConnection">
     Konfirmasi Transaksi
-    <ion-alert trigger="btnTransaksi" header="Transaksi"
-          message="{{pesan}}" [buttons]="alertButtons" (click)="routerProduk()"></ion-alert>
+    <!-- <ion-alert trigger="btnTransaksi" header="Transaksi"
+          message="{{pesan}}" [buttons]="alertButtons" (click)="routerProduk()"></ion-alert> -->
   </ion-button>
 </ion-content>
